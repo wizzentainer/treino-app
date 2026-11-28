@@ -84,21 +84,50 @@ textarea{resize:vertical;font-family:inherit}
 .chart .bar .track{flex:1;background:var(--card2);border-radius:6px;height:18px;overflow:hidden}
 .chart .bar .fill{height:100%;background:var(--acc);border-radius:6px}
 .chart .bar .val{font-size:11px;color:var(--txt);min-width:60px;text-align:right}
+
+/* ---- abas Pressão e Dieta ---- */
+nav button{font-size:10px}
+nav button .ic{font-size:18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.fld{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px}
+.fld label{display:block;font-size:10px;color:var(--mut);margin-bottom:4px;text-transform:uppercase;letter-spacing:.4px}
+.fld input,.fld select{width:100%;background:var(--card);border:1px solid var(--line);border-radius:8px;color:var(--txt);padding:8px;font-size:15px}
+.kpi{display:flex;gap:10px;margin-bottom:12px}
+.kpi .k{flex:1;background:var(--card2);border-radius:12px;padding:12px;text-align:center;border:1px solid var(--line)}
+.kpi .k .v{font-size:20px;font-weight:700}
+.kpi .k .l{font-size:10px;color:var(--mut);margin-top:2px;text-transform:uppercase;letter-spacing:.3px}
+.pill{display:inline-block;font-size:11px;padding:3px 10px;border-radius:99px;border:1px solid var(--line);background:var(--card2);color:var(--mut)}
+.pill.ok{background:rgba(46,204,113,.15);border-color:rgba(46,204,113,.45);color:var(--ok)}
+.pill.warn{background:rgba(243,156,18,.15);border-color:rgba(243,156,18,.45);color:var(--warn)}
+.pill.bad{background:rgba(231,76,60,.15);border-color:rgba(231,76,60,.45);color:var(--bad)}
+.bar2{height:8px;background:var(--card2);border-radius:99px;overflow:hidden;margin-top:6px}
+.bar2 .fill{height:100%;border-radius:99px;transition:width .3s}
+.bar2 .fill.ok{background:var(--ok)}
+.bar2 .fill.warn{background:var(--warn)}
+.bar2 .fill.bad{background:var(--bad)}
+.hist-item{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px;align-items:center}
+.hist-item .d{color:var(--mut);font-size:12px;min-width:78px}
+.hist-item .x{font-variant-numeric:tabular-nums}
+.tiny{font-size:11px;color:var(--mut);line-height:1.5}
 </style>
 </head>
 <body>
-<header><div class="hrow"><div><h1>💪 Meu Treino</h1><p id="hdrSub">Push/Pull/Legs · 3x/semana · 45 min</p></div><button id="btnRefresh" data-refresh="1" title="Atualizar página" aria-label="Atualizar página">🔄</button></div></header>
+<header><div class="hrow"><div><h1>💪 Meu Treino</h1><p id="hdrSub">Treino · Pressão · Dieta</p></div><button id="btnRefresh" data-refresh="1" title="Atualizar página" aria-label="Atualizar página">🔄</button></div></header>
 <main id="main"></main>
 <div id="imgModal" onclick="if(event.target===this)closeImg()"><button class="x" onclick="closeImg()">✕</button><img id="imgEl" src="" alt=""><div class="cap" id="imgCap"></div><div class="nav"><button onclick="imgPrev()">◀ Anterior</button><button onclick="imgNext()">Próxima ▶</button></div></div>
 <nav>
 <button data-v="hoje" class="active"><span class="ic">📋</span>Hoje</button>
 <button data-v="plano"><span class="ic">📝</span>Plano</button>
 <button data-v="hist"><span class="ic">📅</span>Histórico</button>
-<button data-v="evo"><span class="ic">📈</span>Evolução</button>
+<button data-v="evo"><span class="ic">📈</span>Treino</button>
+<button data-v="pressao"><span class="ic">🩺</span>Pressão</button>
+<button data-v="dieta"><span class="ic">🍽️</span>Dieta</button>
 <button data-v="cfg"><span class="ic">⚙️</span>Ajustes</button>
 </nav>
 <script>
 const PLAN_KEY='treino_plan_v1',LOG_KEY='treino_log_v1',VER_KEY='treino_plan_ver',ARCH_KEY='treino_arch_v1',PLAN_VER='10';
+const BP_KEY='treino_bp_v1',DIETA_KEY='treino_dieta_v1';
 const DEFAULT_PLAN={
  days:[
  {id:'segP',name:'Segunda — Push',tag:'PUSH',warm:'5 min esteira/bike + mobilidade de ombro',finish:'Cardio opcional 20–30 min nos dias livres',ex:[
@@ -157,7 +186,7 @@ function doneToday(){const t=todayISO();return log.find(l=>l.date===t)}
 function render(){
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.v===view));
  const m=document.getElementById('main');
- if(view==='hoje')m.innerHTML=vHoje();else if(view==='plano')m.innerHTML=vPlano();else if(view==='hist')m.innerHTML=vHist();else if(view==='evo')m.innerHTML=vEvo();else m.innerHTML=vCfg();
+ if(view==='hoje')m.innerHTML=vHoje();else if(view==='plano')m.innerHTML=vPlano();else if(view==='hist')m.innerHTML=vHist();else if(view==='evo')m.innerHTML=vEvo();else if(view==='pressao')m.innerHTML=vPressao();else if(view==='dieta')m.innerHTML=vDieta();else m.innerHTML=vCfg();
 }
 function vHoje(){
  const t=doneToday();
@@ -344,6 +373,154 @@ function vEvo(){
  h+='</div><p class="muted" style="margin-top:6px">Recorde: <b>'+max+' kg</b> · '+pts.length+' registros</p></div>'});
  return h;
 }
+// ===================== PRESSÃO ARTERIAL =====================
+function bpCls(s,d){
+ if(!s||!d)return{label:'—',cls:''};
+ if(s>=180||d>=110)return{label:'Estágio 3',cls:'bad'};
+ if(s>=160||d>=100)return{label:'Estágio 2',cls:'bad'};
+ if(s>=140||d>=90)return{label:'Estágio 1',cls:'warn'};
+ if(s>=130||d>=85)return{label:'Pré-hipertensão',cls:'warn'};
+ if(s>=120)return{label:'Normal',cls:'ok'};
+ return{label:'Ótima',cls:'ok'};
+}
+function bpLista(){var a=load(BP_KEY,[]);return a.slice().sort(function(x,y){return x.date<y.date?1:-1})}
+function vPressao(){
+ var recs=bpLista();
+ var h='<div class="card"><h2>🩺 Pressão arterial</h2><p class="muted">Registre sempre em repouso, sentado, braço apoiado na altura do coração. Duas medidas com 1 min de intervalo e anote a média.</p></div>';
+ if(recs.length){
+  var ult=recs[0], c=bpCls(ult.sys,ult.dia);
+  var set=recs.slice(0,7);
+  var ms=Math.round(set.reduce(function(a,r){return a+r.sys},0)/set.length);
+  var md=Math.round(set.reduce(function(a,r){return a+r.dia},0)/set.length);
+  var cm=bpCls(ms,md);
+  h+='<div class="kpi"><div class="k"><div class="v">'+ult.sys+'/'+ult.dia+'</div><div class="l">última medida</div></div><div class="k"><div class="v">'+ms+'/'+md+'</div><div class="l">média últimas '+set.length+'</div></div></div>';
+  h+='<div class="card"><h3>Classificação</h3><p><span class="pill '+c.cls+'">última: '+c.label+'</span> <span class="pill '+cm.cls+'">média: '+cm.label+'</span></p><p class="tiny" style="margin-top:8px">Referência: Diretriz de Hipertensão da SBC. Classificação é informativa — não substitui avaliação médica.</p></div>';
+ } else {
+  h+='<div class="card"><p class="muted">Nenhuma medida registrada ainda.</p></div>';
+ }
+ h+='<div class="card"><h2>Nova medida</h2>';
+ h+='<div class="grid2" style="margin-bottom:8px"><div class="fld"><label>Data</label><input type="date" id="bpDate" value="'+todayISO()+'" max="'+todayISO()+'"></div><div class="fld"><label>Pulso (bpm)</label><input type="number" id="bpPul" inputmode="numeric" placeholder="ex: 72"></div></div>';
+ h+='<div class="grid2" style="margin-bottom:8px"><div class="fld"><label>Sistólica (máx)</label><input type="number" id="bpSys" inputmode="numeric" placeholder="ex: 128"></div><div class="fld"><label>Diastólica (mín)</label><input type="number" id="bpDia" inputmode="numeric" placeholder="ex: 84"></div></div>';
+ h+='<div class="fld" style="margin-bottom:8px"><label>Observação</label><input id="bpObs" placeholder="ex: em jejum, após café, no trabalho..."></div>';
+ h+='<button class="btn" onclick="addBP()">Salvar medida</button></div>';
+ if(recs.length>1){
+  var maxS=Math.max.apply(null,recs.slice(0,10).map(function(r){return r.sys}));
+  h+='<div class="card"><h3>Últimas medidas</h3>';
+  recs.slice(0,10).reverse().forEach(function(r){
+   h+='<div class="bar2"><div class="fill '+bpCls(r.sys,r.dia).cls.replace('bad','bad')+'" style="width:'+Math.round(r.sys/maxS*100)+'%"></div></div>';
+  });
+  h+='<p class="tiny" style="margin-top:6px">Barras proporcionais à sistólica das últimas 10 medidas (mais antiga à esquerda).</p></div>';
+ }
+ if(recs.length){
+  h+='<div class="card"><h3>Histórico</h3>';
+  recs.slice(0,30).forEach(function(r){
+   var c2=bpCls(r.sys,r.dia);
+   h+='<div class="hist-item"><div class="d">'+fmtDate(r.date)+'</div><div class="x" style="flex:1"><b>'+r.sys+'/'+r.dia+'</b>'+(r.pul?' · '+r.pul+' bpm':'')+' <span class="pill '+c2.cls+'">'+c2.label+'</span>'+(r.obs?'<div class="tiny">'+esc(r.obs)+'</div>':'')+'</div><button class="xbtn" style="flex:0 0 auto;padding:6px 10px;color:var(--bad)" onclick="delBP(\''+r.id+'\')">🗑</button></div>';
+  });
+  h+='<p class="tiny" style="margin-top:10px">Quer a leitura da tendência? Exporte o backup em Ajustes e me envie.</p></div>';
+ }
+ return h;
+}
+function addBP(){
+ var d=document.getElementById('bpDate').value||todayISO();
+ var s=parseInt(document.getElementById('bpSys').value,10);
+ var di=parseInt(document.getElementById('bpDia').value,10);
+ var p=parseInt(document.getElementById('bpPul').value,10)||'';
+ var o=document.getElementById('bpObs').value||'';
+ if(!s||!di){toast('Preencha sistólica e diastólica');return}
+ if(s<60||s>260||di<30||di>180){toast('Valor fora do plausível — confira');return}
+ if(di>=s){toast('A diastólica deve ser menor que a sistólica');return}
+ var arr=load(BP_KEY,[]);
+ arr.push({id:'bp'+Date.now()+Math.random().toString(36).slice(2,6),date:d,sys:s,dia:di,pul:p,obs:o,loggedAt:new Date().toISOString()});
+ save(BP_KEY,arr);render();toast('Pressão registrada 🩺');
+}
+function delBP(id){
+ if(!confirm('Apagar esta medida?'))return;
+ save(BP_KEY,load(BP_KEY,[]).filter(function(r){return r.id!==id}));render();toast('Medida apagada');
+}
+
+// ===================== DIETA =====================
+var META_KCAL=1700, META_PROT=130, BASE_PESO=98.2, BASE_DATA='2026-11-24';
+function numPeso(v){if(v===null||v===undefined||v==='')return NaN;var n=parseFloat(String(v).replace(',','.'));return isNaN(n)?NaN:n}
+function dietaLista(){var a=load(DIETA_KEY,[]);return a.slice().sort(function(x,y){return x.date>y.date?1:-1})}
+function vDieta(){
+ var recs=dietaLista();
+ var hoje=recs.find(function(r){return r.date===todayISO()});
+ var h='<div class="card"><h2>🍽️ Dieta</h2><p class="muted">Registre o dia fechado: peso em jejum, calorias e proteína. Meta: <b>'+META_KCAL+' kcal</b> e <b>'+META_PROT+' g de proteína</b> · déficit ~900 kcal.</p></div>';
+ if(hoje){
+  var kp=Math.min(100,Math.round(hoje.kcal/META_KCAL*100)), pp=Math.min(100,Math.round(hoje.prot/META_PROT*100));
+  h+='<div class="kpi"><div class="k"><div class="v'+(hoje.kcal>META_KCAL?'" style="color:var(--warn)':'')+'">'+hoje.kcal+'</div><div class="l">kcal hoje</div></div><div class="k"><div class="v'+(hoje.prot>=META_PROT?'" style="color:var(--ok)':'" style="color:var(--warn)')+'">'+hoje.prot+' g</div><div class="l">proteína hoje</div></div></div>';
+  h+='<div class="card" style="margin-top:-2px"><h3>Proteína</h3><div class="bar2"><div class="fill '+(pp>=95?'ok':(pp>=75?'warn':'bad'))+'" style="width:'+pp+'%"></div></div><p class="tiny" style="margin-top:6px">'+hoje.prot+' de '+META_PROT+' g ('+pp+'%)'+(pp<95?' — falta proteína: ovos, Meu Menu, frango.':' — no alvo.')+'</p>';
+  h+='<h3>Calorias</h3><div class="bar2"><div class="fill '+(kp<=100?'ok':'warn')+'" style="width:'+kp+'%"></div></div><p class="tiny" style="margin-top:6px">'+hoje.kcal+' de '+META_KCAL+' kcal ('+kp+'%)</p></div>';
+ }
+ var sel=recs.slice(-7);
+ if(sel.length){
+  var mk=Math.round(sel.reduce(function(a,r){return a+r.kcal},0)/sel.length);
+  var mp=Math.round(sel.reduce(function(a,r){return a+r.prot},0)/sel.length);
+  var pesos=sel.filter(function(r){return !isNaN(numPeso(r.peso))});
+  h+='<div class="kpi"><div class="k"><div class="v">'+mk+'</div><div class="l">média kcal ('+sel.length+'d)</div></div><div class="k"><div class="v">'+mp+' g</div><div class="l">média proteína</div></div>'+(pesos.length?'<div class="k"><div class="v">'+(pesos.reduce(function(a,r){return a+numPeso(r.peso)},0)/pesos.length).toFixed(1)+'</div><div class="l">peso médio</div></div>':'')+'</div>';
+ }
+ var comPeso=recs.filter(function(r){return !isNaN(numPeso(r.peso))});
+ if(comPeso.length){
+  var ult=comPeso[comPeso.length-1];
+  var delta=(numPeso(ult.peso)-BASE_PESO).toFixed(1);
+  h+='<div class="card"><h3>Peso</h3><p><b style="font-size:20px">'+ult.peso+' kg</b> <span class="pill '+(delta<0?'ok':'')+'">'+(delta>0?'+':'')+delta+' kg vs base '+BASE_PESO+'</span></p>';
+  var maxP=Math.max.apply(null,comPeso.map(function(r){return numPeso(r.peso)})), minP=Math.min.apply(null,comPeso.map(function(r){return numPeso(r.peso)}));
+  var rng=Math.max(0.5,maxP-minP);
+  comPeso.slice(-10).forEach(function(r){
+   var w=Math.round(40+((numPeso(r.peso)-minP)/rng)*60);
+   h+='<div class="chart"><div class="bar"><div class="lbl">'+fmtDate(r.date)+'</div><div class="track"><div class="fill" style="width:'+w+'%"></div></div><div class="val">'+r.peso+' kg</div></div></div>';
+  });
+  h+='<p class="tiny" style="margin-top:6px">Base oficial: '+fmtDate(BASE_DATA)+' em jejum. Comparar média semanal, não o dia isolado.</p></div>';
+ }
+ h+='<div class="card"><h2>'+(hoje?'Editar hoje':'Registrar hoje')+'</h2>';
+ h+='<div class="grid2" style="margin-bottom:8px"><div class="fld"><label>Data</label><input type="date" id="dtDate" value="'+(hoje?hoje.date:todayISO())+'" max="'+todayISO()+'"></div><div class="fld"><label>Peso (kg)</label><input type="text" inputmode="decimal" id="dtPeso" placeholder="97,2" value="'+(hoje&&hoje.peso?hoje.peso:'')+'"></div></div>';
+ h+='<div class="grid2" style="margin-bottom:8px"><div class="fld"><label>kcal do dia</label><input type="number" id="dtKcal" inputmode="numeric" placeholder="1700" value="'+(hoje?hoje.kcal:'')+'"></div><div class="fld"><label>Proteína (g)</label><input type="number" id="dtProt" inputmode="numeric" placeholder="130" value="'+(hoje?hoje.prot:'')+'"></div></div>';
+ h+='<div class="fld" style="margin-bottom:8px"><label>O que comi</label><input id="dtObs" placeholder="café, almoço, lanche, jantar" value="'+(hoje?esc(hoje.obs||''):'')+'"></div>';
+ h+='<button class="btn" onclick="saveDieta()">Salvar dia</button></div>';
+ if(recs.length){
+  h+='<div class="card"><h3>Últimos dias</h3>';
+  recs.slice(-14).reverse().forEach(function(r){
+   var pc=r.prot>=META_PROT-10?'ok':(r.prot>=META_PROT*0.75?'warn':'bad');
+   h+='<div class="hist-item"><div class="d">'+fmtDate(r.date)+'</div><div class="x" style="flex:1"><b>'+r.kcal+' kcal</b> · <span class="pill '+pc+'">'+r.prot+' g</span>'+(r.peso?' · '+r.peso+' kg':'')+(r.obs?'<div class="tiny">'+esc(r.obs)+'</div>':'')+'</div><button class="xbtn" style="flex:0 0 auto;padding:6px 10px;color:var(--bad)" onclick="delDieta(\''+r.date+'\')">🗑</button></div>';
+  });
+  h+='</div>';
+ }
+ return h;
+}
+function saveDieta(){
+ var d=document.getElementById('dtDate').value||todayISO();
+ var k=parseInt(document.getElementById('dtKcal').value,10)||0;
+ var p=parseInt(document.getElementById('dtProt').value,10)||0;
+ var pe=document.getElementById('dtPeso').value;
+ var o=document.getElementById('dtObs').value||'';
+ if(!k&&!p&&!pe){toast('Preencha ao menos um campo');return}
+ var arr=load(DIETA_KEY,[]);
+ var i=arr.findIndex(function(r){return r.date===d});
+ var rec={date:d,kcal:k,prot:p,peso:pe?String(pe).replace(',','.'):'',obs:o,loggedAt:new Date().toISOString()};
+ if(i>=0)arr[i]=rec;else arr.push(rec);
+ arr.sort(function(a,b){return a.date<b.date?-1:1});
+ save(DIETA_KEY,arr);render();toast('Dia salvo 🍽️');
+}
+function delDieta(d){
+ if(!confirm('Apagar o registro de '+fmtDate(d)+'?'))return;
+ save(DIETA_KEY,load(DIETA_KEY,[]).filter(function(r){return r.date!==d}));render();toast('Registro apagado');
+}
+(function seedDieta(){
+ try{
+  if(localStorage.getItem(DIETA_KEY))return;
+  var seed=[
+   {date:'2026-11-23',kcal:900,prot:22,peso:'',obs:'café + bolacha; sem almoço registrado; sassami empanado + batata frita (estimado)'},
+   {date:'2026-11-24',kcal:1780,prot:89,peso:'98.2',obs:'aveia+2 bananas+2 ovos · sassami no refeitório · sem lanche · 2 pães+2 ovos+requeijão'},
+   {date:'2026-11-25',kcal:2520,prot:154,peso:'98.1',obs:'almoço com 2 carboidratos · lanche 2 pães+ovo · Meu Menu + arroz'},
+   {date:'2026-11-26',kcal:1617,prot:104,peso:'97.9',obs:'café c/ aveia · lanche 2 ovos+banana · arroz+feijão+sassami+ovo+beterraba · 2 ovos+abacate'},
+   {date:'2026-11-27',kcal:2425,prot:116,peso:'',obs:'4 ovos · empadão · 2 ovos mexidos · 4 fatias de pizza'},
+   {date:'2026-11-28',kcal:230,prot:14,peso:'97.2',obs:'parcial: 2 ovos + café com leite'}
+  ];
+  save(DIETA_KEY,seed.map(function(r){r.loggedAt='';return r}));
+ }catch(e){}
+})();
+
 function vCfg(){
  let h='<div class="card"><h2>Backup e dados</h2><p class="muted">Os dados ficam salvos neste navegador. Exporte de vez em quando — o backup pode ser importado em outro aparelho ou enviado para mim analisar.</p>';
  h+='<div class="btnrow"><button class="btn" onclick="doExport()">⬇️ Exportar backup</button><button class="btn sec" data-import="1">⬆️ Importar</button></div>';
@@ -351,11 +528,11 @@ function vCfg(){
  h+='<div class="btnrow"><button class="btn sec" data-refresh="1">🔄 Atualizar app (buscar versão nova)</button></div>';
  h+='<div class="btnrow"><button class="btn danger" data-wipe="1">Apagar histórico</button></div></div>';
  const _a=load(ARCH_KEY,[]);
- h+='<div class="card"><h2>Sobre</h2><p class="muted">Plano Push/Pull/Legs 3x/semana · ~45 min por sessão.<br>Versão 3.1 · atualizado em 28/10/2026.<br>'+( _a.length?('Treinos antigos preservados: '+_a.map(function(d){return esc(d.name)}).join(', ')+'.<br>'):'')+'Para mudanças estruturais, peça ao Side no Maestro.</p></div>';
+ h+='<div class="card"><h2>Sobre</h2><p class="muted">Plano Push/Pull/Legs 3x/semana · ~45 min por sessão.<br>Versão 3.2 · atualizado em 28/11/2026 · abas Pressão e Dieta.<br>'+( _a.length?('Treinos antigos preservados: '+_a.map(function(d){return esc(d.name)}).join(', ')+'.<br>'):'')+'Para mudanças estruturais, peça ao Side no Maestro.</p></div>';
  return h;
 }
-function doExport(){const blob=new Blob([JSON.stringify({plan,log,arch:load(ARCH_KEY,[]),exported:todayISO()},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='treino-backup-'+todayISO()+'.json';a.click()}
-function doImport(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(d.plan)plan=d.plan;if(d.log)log=d.log;if(d.arch)save(ARCH_KEY,d.arch);save(PLAN_KEY,plan);save(LOG_KEY,log);render();toast('Backup importado!')}catch(e){alert('Arquivo inválido')}};r.readAsText(f)}
+function doExport(){const blob=new Blob([JSON.stringify({plan,log,arch:load(ARCH_KEY,[]),bp:load(BP_KEY,[]),dieta:load(DIETA_KEY,[]),exported:todayISO()},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='treino-backup-'+todayISO()+'.json';a.click()}
+function doImport(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(d.plan)plan=d.plan;if(d.log)log=d.log;if(d.arch)save(ARCH_KEY,d.arch);if(d.bp)save(BP_KEY,d.bp);if(d.dieta)save(DIETA_KEY,d.dieta);save(PLAN_KEY,plan);save(LOG_KEY,log);render();toast('Backup importado!')}catch(e){alert('Arquivo inválido')}};r.readAsText(f)}
 // ---- Atualizar o app (busca a versão nova, sem apagar os dados) ----
 function hardReload(){
  if(view==='sessao'&&Object.keys(draft).length){
