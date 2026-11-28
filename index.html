@@ -486,33 +486,48 @@ var ALIM=[
  ["Farofa","colher",90,1,11,5],
  ["Requeijão","colher",60,1,1.5,5.5],
  ["Café com leite","xícara",60,3,5,3],
+ ["Abacate","100g",96,1,6,9],
+ ["Bolacha água e sal","un",25,0.5,3.5,1.2],
+ ["Sassami empanado","un",110,9,7,5],
  ["Gelatina zero","un",15,1,1,0],
  ["Mousse/pudim diet","un",90,3,12,3]
 ];
 
+var SEED_DIETA=[
+ {date:"2026-11-23",peso:"",obs:"café preto + bolachas; 6 sassamis empanados + batata frita no jantar",itens:[{n:"Bolacha água e sal",q:11,cat:"extra"},{n:"Sassami empanado",q:6,cat:"extra"},{n:"Batata frita/rústica",q:0.7,cat:"extra"},{n:"Café com leite",q:6,cat:"extra"}]},
+ {date:"2026-11-24",peso:"98.2",obs:"aveia+2 bananas+2 ovos; sassami no refeitório; sem lanche; 2 pães+2 ovos+requeijão",itens:[{n:"Ovo cozido",q:2,cat:"cafe"},{n:"Aveia",q:1,cat:"cafe"},{n:"Banana",q:2,cat:"cafe"},{n:"Café com leite",q:1,cat:"cafe"},{n:"Sassami grelhado",q:1,cat:"almoco"},{n:"Arroz branco",q:1,cat:"almoco"},{n:"Feijão",q:1,cat:"almoco"},{n:"Salada (folhas)",q:1,cat:"almoco"},{n:"Pão francês",q:2,cat:"jantar"},{n:"Ovo frito (sem óleo)",q:2,cat:"jantar"},{n:"Requeijão",q:1,cat:"jantar"}]},
+ {date:"2026-11-25",peso:"98.1",obs:"almoço com arroz+batata (2 carboidratos); lanche 2 pães+1 ovo; Meu Menu + arroz",itens:[{n:"Ovo cozido",q:1,cat:"cafe"},{n:"Aveia",q:1,cat:"cafe"},{n:"Banana",q:2,cat:"cafe"},{n:"Pão de forma",q:2,cat:"cafe"},{n:"Sassami grelhado",q:1,cat:"almoco"},{n:"Carne de porco magra",q:1,cat:"almoco"},{n:"Arroz branco",q:1,cat:"almoco"},{n:"Feijão",q:1,cat:"almoco"},{n:"Batata cozida",q:1,cat:"almoco"},{n:"Salada (folhas)",q:1,cat:"almoco"},{n:"Pão de forma",q:2,cat:"lanche"},{n:"Ovo frito (sem óleo)",q:1,cat:"lanche"},{n:"Banana",q:1,cat:"extra"},{n:"Ovo cozido",q:1,cat:"extra"},{n:"Meu Menu carne moída",q:1,cat:"jantar"},{n:"Arroz branco",q:1,cat:"jantar"}]},
+ {date:"2026-11-26",peso:"97.9",obs:"café com aveia; lanche 2 ovos+banana; almoço sassami+ovo+beterraba; jantar 2 ovos+abacate",itens:[{n:"Pão de forma",q:2,cat:"cafe"},{n:"Ovo frito (sem óleo)",q:1,cat:"cafe"},{n:"Banana",q:1,cat:"cafe"},{n:"Aveia",q:1,cat:"cafe"},{n:"Ovo cozido",q:2,cat:"lanche"},{n:"Banana",q:1,cat:"lanche"},{n:"Arroz branco",q:1,cat:"almoco"},{n:"Feijão",q:1,cat:"almoco"},{n:"Sassami grelhado",q:1,cat:"almoco"},{n:"Ovo cozido",q:1,cat:"almoco"},{n:"Beterraba",q:1,cat:"almoco"},{n:"Salada (folhas)",q:1,cat:"almoco"},{n:"Ovo mexido",q:2,cat:"jantar"},{n:"Abacate",q:0.25,cat:"jantar"},{n:"Café com leite",q:1,cat:"jantar"}]},
+ {date:"2026-11-27",peso:"",obs:"4 ovos mexidos; empadão no almoço; 2 ovos mexidos no lanche; 4 fatias de pizza",itens:[{n:"Ovo mexido",q:4,cat:"cafe"},{n:"Café com leite",q:1,cat:"cafe"},{n:"Empadão de frango",q:2,cat:"almoco"},{n:"Ovo mexido",q:2,cat:"lanche"},{n:"Pizza borda fina",q:4,cat:"jantar"}]},
+ {date:"2026-11-28",peso:"97.2",obs:"2 ovos+café; Meu Menu fricassê; lanche 3 ovos+2 bananas",itens:[{n:"Ovo cozido",q:2,cat:"cafe"},{n:"Café com leite",q:1,cat:"cafe"},{n:"Meu Menu fricassê",q:1,cat:"almoco"},{n:"Ovo cozido",q:3,cat:"lanche"},{n:"Banana",q:2,cat:"lanche"},{n:"Café com leite",q:1,cat:"lanche"}]},
+];
+
+var DIETA_VER='3';
 function seedDietaV3(){
  try{
+  var ver=localStorage.getItem(DIETA_KEY+'_ver');
   var cur=load(DIETA_KEY,null);
-  // migra registros antigos (sem 'itens') para o formato novo
-  if(cur&&cur.length){
-   var novo=cur.map(function(r){
-    if(r.itens)return r;
-    var o={date:r.date,peso:r.peso||'',itens:[],obs:r.obs||'',loggedAt:r.loggedAt||''};
-    if(r.kcal||r.prot){o.manual={kcal:r.kcal||0,prot:r.prot||0,carb:r.carb||0,gord:r.gord||0};}
-    return o;
-   });
-   save(DIETA_KEY,novo);
-   return;
-  }
-  var seed=[
-   {date:'2026-11-23',peso:'',itens:[],obs:'café + bolacha; sassami empanado + batata frita',manual:{kcal:900,prot:22,carb:0,gord:0}},
-   {date:'2026-11-24',peso:'98.2',itens:[],obs:'aveia+2 bananas+2 ovos · sassami no refeitório · sem lanche · 2 pães+2 ovos+requeijão',manual:{kcal:1780,prot:89,carb:0,gord:0}},
-   {date:'2026-11-25',peso:'98.1',itens:[],obs:'almoço com 2 carboidratos · lanche 2 pães+ovo · Meu Menu + arroz',manual:{kcal:2520,prot:154,carb:0,gord:0}},
-   {date:'2026-11-26',peso:'97.9',itens:[],obs:'café c/ aveia · lanche 2 ovos+banana · arroz+feijão+sassami+ovo+beterraba · 2 ovos+abacate',manual:{kcal:1617,prot:104,carb:0,gord:0}},
-   {date:'2026-11-27',peso:'',itens:[],obs:'4 ovos · empadão · 2 ovos mexidos · 4 fatias de pizza',manual:{kcal:2425,prot:116,carb:0,gord:0}},
-   {date:'2026-11-28',peso:'97.2',itens:[],obs:'2 ovos+café · Meu Menu fricassê · 3 ovos+2 bananas',manual:{kcal:1494,prot:119,carb:0,gord:0}}
-  ];
-  save(DIETA_KEY,seed);
+  var novo=(cur||[]).slice();
+  // 1) banco de dias completo: preenche os dias que ainda estão vazios (sem itens)
+  SEED_DIETA.forEach(function(sd){
+   var pos=novo.findIndex(function(x){return x.date===sd.date});
+   if(pos<0){novo.push(JSON.parse(JSON.stringify(sd)));}
+   else if(!novo[pos].itens||!novo[pos].itens.length){
+    if(!novo[pos].peso)novo[pos].peso=sd.peso;
+    if(!novo[pos].obs)novo[pos].obs=sd.obs;
+    novo[pos].itens=JSON.parse(JSON.stringify(sd.itens));
+    delete novo[pos].manual;
+   }
+  });
+  // 2) migra formato antigo (kcal/prot soltos) para manual
+  novo=novo.map(function(r){
+   if(!r.itens)r.itens=[];
+   if((r.kcal||r.prot)&&!r.manual){r.manual={kcal:r.kcal||0,prot:r.prot||0,carb:r.carb||0,gord:r.gord||0};delete r.kcal;delete r.prot;}
+   return r;
+  });
+  novo.sort(function(a,b){return a.date<b.date?-1:1});
+  save(DIETA_KEY,novo);
+  localStorage.setItem(DIETA_KEY+'_ver',DIETA_VER);
  }catch(e){}
 }
 seedDietaV3();
@@ -633,6 +648,49 @@ var dietaDia=null;
 var dietaBusca='';
 var CATS=[['cafe','🌅 Café'],['almoco','🍽️ Almoço'],['lanche','🍎 Lanche'],['jantar','🌙 Jantar'],['extra','➕ Extra']];
 
+function statusRefeicoes(r){
+ var dw=new Date(dietaDia+'T12:00:00').getDay();
+ var m=MENU[dw];
+ var refeicoes=[['cafe','🌅 Café'],['almoco','🍽️ Almoço'],['lanche','🍎 Lanche'],['jantar','🌙 Jantar']];
+ var feitas=0, total=0;
+ var h='<div class="card"><h2>Refeições de '+fmtDate(dietaDia)+'</h2>';
+ h+='<p class="tiny" style="margin-bottom:10px">✅ conclusão registrada · ⬜ ainda falta. O previsto é o que o menu sugerido reserva para aquela refeição.</p>';
+ refeicoes.forEach(function(cat){
+  total++;
+  var its=r.itens.filter(function(i){return (i.cat||'extra')===cat[0]});
+  var k=0,p2=0;
+  its.forEach(function(i){var a=findAlim(i.n);if(a){k+=a[2]*(+i.q||1);p2+=a[3]*(+i.q||1)}});
+  var feito=its.length>0;
+  if(feito)feitas++;
+  var previsto={k:0,p:0};
+  if(m){m.r.forEach(function(ref){if(ref[0]!==cat[0])return;ref.slice(1).forEach(function(par){var a=findAlim(par[0]);if(a){previsto.k+=a[2]*par[1];previsto.p+=a[3]*par[1]}})})}
+  h+='<div class="hist-item" style="align-items:center">'+
+     '<div style="flex:0 0 26px;font-size:18px">'+(feito?'✅':'⬜')+'</div>'+
+     '<div class="x" style="flex:1"><b>'+cat[1]+'</b>'+
+       (feito?' <span class="tiny">'+Math.round(k)+' kcal · '+Math.round(p2)+' g prot</span>'
+             :' <span class="tiny">falta registrar'+(previsto.k?' · previsto ~'+Math.round(previsto.k)+' kcal / '+Math.round(previsto.p)+' g':'')+'</span>')+
+     '</div>'+
+     '<span class="pill '+(feito?'ok':'')+'">'+(feito?'concluída':'pendente')+'</span></div>';
+ });
+ var pct=Math.round(feitas/total*100);
+ h+='<div class="bar2" style="margin-top:10px"><div class="fill '+(pct===100?'ok':(pct>=50?'warn':'bad'))+'" style="width:'+pct+'%"></div></div>';
+ h+='<p class="tiny" style="margin-top:6px">'+feitas+' de '+total+' refeições registradas ('+pct+'%)</p>';
+ // o que falta de proteína, olhando o que ainda vem
+ var t=totais(r);
+ var falta=META_PROT-t.prot;
+ if(falta>0){
+  var pend=m?m.r.filter(function(ref){return !r.itens.some(function(i){return (i.cat||'extra')===ref[0]})}):[];
+  var pPend=0;pend.forEach(function(ref){ref.slice(1).forEach(function(par){var a=findAlim(par[0]);if(a)pPend+=a[3]*par[1]})});
+  h+='<p class="tiny" style="margin-top:8px">Faltam <b>'+falta+' g</b> de proteína para a meta.';
+  if(pPend>0)h+=' As refeições pendentes somam ~'+Math.round(pPend)+' g — '+(pPend>=falta?'fecham o dia no alvo ✅':'mesmo assim faltariam '+Math.round(falta-pPend)+' g');
+  else h+=' Sem refeições pendentes: o dia fecha abaixo do alvo.';
+  h+='</p>';
+ } else {
+  h+='<p class="tiny" style="margin-top:8px;color:var(--ok)">Meta de proteína do dia batida ✅</p>';
+ }
+ h+='</div>';
+ return h;
+}
 function vDieta(){
  if(!dietaDia)dietaDia=todayISO();
  var r=getDia(dietaDia);
@@ -655,6 +713,9 @@ function vDieta(){
  h+='<p class="tiny" style="margin-top:6px">'+t.prot+' de '+META_PROT+' g ('+pk+'%)'+(pk<95?' — faltam '+(META_PROT-t.prot)+' g':' — no alvo ✅')+'</p>';
  var kcalRest=META_KCAL-t.kcal;
  h+='<h3>Calorias</h3><p class="tiny">'+t.kcal+' kcal ('+(kcalRest>=0?'ainda cabem '+kcalRest:'passou '+Math.abs(kcalRest))+' kcal até a meta)</p></div>';
+
+ // --- status das refeições (concluídas x faltando)
+ h+=statusRefeicoes(r);
 
  // --- itens do dia por refeição
  h+='<div class="card"><h2>O que comi '+fmtDate(dietaDia)+'</h2>';
@@ -781,7 +842,7 @@ function vCfg(){
  h+='<div class="btnrow"><button class="btn sec" data-refresh="1">🔄 Atualizar app (buscar versão nova)</button></div>';
  h+='<div class="btnrow"><button class="btn danger" data-wipe="1">Apagar histórico</button></div></div>';
  const _a=load(ARCH_KEY,[]);
- h+='<div class="card"><h2>Sobre</h2><p class="muted">Plano Push/Pull/Legs 3x/semana · ~45 min por sessão.<br>Versão 3.3 · atualizado em 28/11/2026 · dieta com banco de alimentos e menu.<br>'+( _a.length?('Treinos antigos preservados: '+_a.map(function(d){return esc(d.name)}).join(', ')+'.<br>'):'')+'Para mudanças estruturais, peça ao Side no Maestro.</p></div>';
+ h+='<div class="card"><h2>Sobre</h2><p class="muted">Plano Push/Pull/Legs 3x/semana · ~45 min por sessão.<br>Versão 3.4 · atualizado em 28/11/2026 · status das refeições e histórico completo.<br>'+( _a.length?('Treinos antigos preservados: '+_a.map(function(d){return esc(d.name)}).join(', ')+'.<br>'):'')+'Para mudanças estruturais, peça ao Side no Maestro.</p></div>';
  return h;
 }
 function doExport(){const blob=new Blob([JSON.stringify({plan,log,arch:load(ARCH_KEY,[]),bp:load(BP_KEY,[]),dieta:load(DIETA_KEY,[]),exported:todayISO()},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='treino-backup-'+todayISO()+'.json';a.click()}
