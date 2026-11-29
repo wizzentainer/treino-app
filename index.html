@@ -86,8 +86,8 @@ textarea{resize:vertical;font-family:inherit}
 .chart .bar .val{font-size:11px;color:var(--txt);min-width:60px;text-align:right}
 
 /* ---- abas Pressão e Dieta ---- */
-nav button{font-size:10px}
-nav button .ic{font-size:18px}
+nav button{font-size:9px;padding:9px 0 7px}
+nav button .ic{font-size:17px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 .fld{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px}
@@ -117,17 +117,18 @@ nav button .ic{font-size:18px}
 <main id="main"></main>
 <div id="imgModal" onclick="if(event.target===this)closeImg()"><button class="x" onclick="closeImg()">✕</button><img id="imgEl" src="" alt=""><div class="cap" id="imgCap"></div><div class="nav"><button onclick="imgPrev()">◀ Anterior</button><button onclick="imgNext()">Próxima ▶</button></div></div>
 <nav>
-<button data-v="hoje" class="active"><span class="ic">📋</span>Hoje</button>
+<button data-v="dash" class="active"><span class="ic">📊</span>Painel</button>
+<button data-v="hoje"><span class="ic">📋</span>Hoje</button>
 <button data-v="plano"><span class="ic">📝</span>Plano</button>
 <button data-v="hist"><span class="ic">📅</span>Histórico</button>
-<button data-v="evo"><span class="ic">📈</span>Treino</button>
+<button data-v="evo"><span class="ic">📈</span>Cargas</button>
 <button data-v="pressao"><span class="ic">🩺</span>Pressão</button>
 <button data-v="dieta"><span class="ic">🍽️</span>Dieta</button>
 <button data-v="cfg"><span class="ic">⚙️</span>Ajustes</button>
 </nav>
 <script>
 const PLAN_KEY='treino_plan_v1',LOG_KEY='treino_log_v1',VER_KEY='treino_plan_ver',ARCH_KEY='treino_arch_v1',PLAN_VER='10';
-const BP_KEY='treino_bp_v1',DIETA_KEY='treino_dieta_v1';
+const BP_KEY='treino_bp_v1',DIETA_KEY='treino_dieta_v1',BIO_KEY='treino_bio_v1';
 const DEFAULT_PLAN={
  days:[
  {id:'segP',name:'Segunda — Push',tag:'PUSH',warm:'5 min esteira/bike + mobilidade de ombro',finish:'Cardio opcional 20–30 min nos dias livres',ex:[
@@ -154,7 +155,7 @@ const DEFAULT_PLAN={
  {n:'Prancha (ou abdominal máquina)',s:'3 × até a falha técnica',d:'45–60s',o:'Core firme, sem arquear a lombar',img:'Plank'}]}
  ]
 };
-let plan=load(PLAN_KEY,DEFAULT_PLAN),log=load(LOG_KEY,[]),view='hoje',curDay=null,curDate=null;
+let plan=load(PLAN_KEY,DEFAULT_PLAN),log=load(LOG_KEY,[]),view='dash',curDay=null,curDate=null;
 (function migrate(){
  try{
   var storedVer=localStorage.getItem(VER_KEY);
@@ -186,7 +187,7 @@ function doneToday(){const t=todayISO();return log.find(l=>l.date===t)}
 function render(){
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.v===view));
  const m=document.getElementById('main');
- if(view==='hoje')m.innerHTML=vHoje();else if(view==='plano')m.innerHTML=vPlano();else if(view==='hist')m.innerHTML=vHist();else if(view==='evo')m.innerHTML=vEvo();else if(view==='pressao')m.innerHTML=vPressao();else if(view==='dieta')m.innerHTML=vDieta();else m.innerHTML=vCfg();
+ if(view==='dash')m.innerHTML=vDash();else if(view==='hoje')m.innerHTML=vHoje();else if(view==='plano')m.innerHTML=vPlano();else if(view==='hist')m.innerHTML=vHist();else if(view==='evo')m.innerHTML=vEvo();else if(view==='pressao')m.innerHTML=vPressao();else if(view==='dieta')m.innerHTML=vDieta();else if(view==='bio')m.innerHTML=vBio();else m.innerHTML=vCfg();
 }
 function vHoje(){
  const t=doneToday();
@@ -231,7 +232,7 @@ function showImg(){document.getElementById('imgEl').src=imgList[imgIdx];document
 function imgPrev(){if(imgIdx>0){imgIdx--;showImg()}}
 function imgNext(){if(imgIdx<imgList.length-1){imgIdx++;showImg()}}
 function closeImg(){document.getElementById('imgModal').classList.remove('open')}
-function exHtml(e,i,done,vals){
+function exHtml(e,i,done,vals,ant){
  const imgs=e.img2?[e.img,e.img2]:[e.img];
  const js="openImg('"+esc(e.n)+"',["+imgs.map(f=>"'"+f+"/0.jpg','"+f+"/1.jpg'").join(',')+"],'"+esc(e.s)+"')";
  const nmcls=e.img?'nm hasimg':'nm';
@@ -239,6 +240,7 @@ function exHtml(e,i,done,vals){
  let h='<div class="exrow"><div class="top"><div><div class="'+nmcls+'" '+(e.img?'onclick="'+js+'"':'')+'>'+(i+1)+'. '+esc(e.n)+(e.img?' 📷':'')+'</div><div class="sr">'+esc(e.s)+' · descanso '+esc(e.d)+'</div>'+(e.o?'<div class="obs">'+esc(e.o)+'</div>':'')+'</div><div class="chk" '+(done?'':'data-done="'+i+'"')+'>'+(done?'✅':'⬜')+'</div></div>';
  h+='<div class="exbtns"><button class="xbtn'+(done?' ok':'')+'" data-done="'+i+'">'+(done?'Concluído ✓':'Concluir exercício')+'</button><button class="xbtn timer" data-timer="'+i+'" data-rest="'+rest+'">⏱ Descanso '+esc(e.d)+'</button></div>';
  h+='<div id="timerBox'+i+'" class="timerbox" style="display:none"><div class="tbar"><div id="tfill'+i+'" class="tfill"></div></div><div class="ttxt"><span id="ttxt'+i+'">--</span> <button class="tstop" data-stop="1">parar</button> <button class="tadd" data-add="'+i+'">+30s</button></div></div>';
+ if(ant&&ant.sets&&ant.sets.s1){h+='<div class="tiny" style="margin-top:8px;color:var(--acc)">↩ última vez '+fmtDate(ant.date)+': '+esc(ant.sets.s1)+(ant.sets.s2?' · '+esc(ant.sets.s2):'')+(ant.sets.s3?' · '+esc(ant.sets.s3):'')+'</div>'}
  h+='<div class="sets">';
  const ns=parseInt((String(e.s).match(/[0-9]+/)||['3'])[0],10);
  for(let s2=1;s2<=Math.min(ns,5);s2++){const v=(vals&&vals['s'+s2]!==undefined)?vals['s'+s2]:'';h+='<div class="set"><label>Série '+s2+'</label><input placeholder="ex: 20kg×10" value="'+esc(v)+'" data-si="'+i+'" data-sn="'+s2+'"></div>'}
@@ -261,13 +263,26 @@ function vSessao(){
  h+='</div>';
  d.ex.forEach((e,i)=>{const k=i;const dk=curDay+'|'+i;
  const done=(dk in draft)?!!draft[dk]:!!(st[k]&&st[k].done);
+ const ant=lastVals(e.n);
+ const base=(st[k]&&st[k].s1)?st[k]:(ant?ant.sets:null);
  const vals={};
- for(let q=1;q<=5;q++){const dv=draft[dk+'|s'+q];vals['s'+q]=(dv!==undefined)?dv:((st[k]&&st[k]['s'+q])||'')}
- h+=exHtml(e,i,done,vals);
+ for(let q=1;q<=5;q++){const dv=draft[dk+'|s'+q];vals['s'+q]=(dv!==undefined)?dv:((base&&base['s'+q])||'')}
+ h+=exHtml(e,i,done,vals,ant);
  });
  h+='<div class="card"><h3>Observações da sessão</h3><textarea rows="2" placeholder="Como foi o treino? Alguma dor?" onchange="setObs(this.value)">'+(existing&&existing.obs?esc(existing.obs):'')+'</textarea>';
  h+='<div class="btnrow"><button class="btn" onclick="finishDay()">'+(existing?'Salvar alterações':'Concluir treino ✅')+'</button><button class="btn sec" data-back="1">Voltar</button></div></div>';
  return h;
+}
+function lastVals(exName){
+ var arr=log.slice().sort(function(a,b){var A=a.date+(a.completedAt||''),B=b.date+(b.completedAt||'');return A<B?1:-1});
+ for(var i=0;i<arr.length;i++){
+  var l=arr[i];if(!l.exNames)continue;
+  var ix=l.exNames.indexOf(exName);if(ix<0)continue;
+  var st=l.sets&&l.sets[ix];if(!st)continue;
+  var tem=false;for(var q=1;q<=5;q++){if(st['s'+q]){tem=true;break}}
+  if(tem)return {sets:st,date:l.date};
+ }
+ return null;
 }
 function chgDate(v){curDate=v||todayISO();draft={};render()}
 let draft={};
@@ -437,6 +452,174 @@ function addBP(){
 function delBP(id){
  if(!confirm('Apagar esta medida?'))return;
  save(BP_KEY,load(BP_KEY,[]).filter(function(r){return r.id!==id}));render();toast('Medida apagada');
+}
+
+// ===================== BIOIMPEDÂNCIA =====================
+var SEED_BIO=[
+ {date:'2026-11-23',peso:98.1,imc:31.7,gorduraPct:32.5,gorduraKg:31.9,muscularKg:62.1,muscularPct:63.3,visceral:14,aguaPct:47.4,ffm:66.2,tmb:1910,ossoKg:3.4,protKg:16.2,hora:'19:45',jejum:false},
+ {date:'2026-11-24',peso:98.2,imc:31.7,gorduraPct:32.6,gorduraKg:32.0,muscularKg:62.1,muscularPct:63.2,visceral:14,aguaPct:47.4,ffm:66.2,tmb:1910,ossoKg:3.4,protKg:16.2,hora:'06:14',jejum:true},
+ {date:'2026-11-25',peso:98.1,imc:31.7,gorduraPct:32.5,gorduraKg:31.9,muscularKg:62.0,muscularPct:63.2,visceral:14,aguaPct:47.5,ffm:66.1,tmb:1909,ossoKg:3.4,protKg:16.2,hora:'06:20',jejum:true},
+ {date:'2026-11-26',peso:97.9,imc:31.6,gorduraPct:32.5,gorduraKg:31.8,muscularKg:62.0,muscularPct:63.3,visceral:14,aguaPct:47.4,ffm:65.9,tmb:1906,ossoKg:3.4,protKg:16.1,hora:'06:50',jejum:true},
+ {date:'2026-11-27',peso:96.8,imc:31.2,gorduraPct:32.2,gorduraKg:31.2,muscularKg:61.6,muscularPct:63.6,visceral:13.7,aguaPct:47.6,ffm:65.6,tmb:1892,ossoKg:3.4,protKg:16.0,hora:'06:42',jejum:true},
+ {date:'2026-11-28',peso:97.2,imc:31.4,gorduraPct:32.4,gorduraKg:31.5,muscularKg:61.6,muscularPct:63.3,visceral:13.9,aguaPct:47.3,ffm:65.7,tmb:1894,ossoKg:3.4,protKg:16.0,hora:'06:46',jejum:true},
+ {date:'2026-11-29',peso:97.7,imc:31.5,gorduraPct:32.5,gorduraKg:31.8,muscularKg:61.8,muscularPct:63.3,visceral:14.0,aguaPct:47.4,ffm:65.9,tmb:1902,ossoKg:3.4,protKg:16.0,hora:'06:52',jejum:true}
+];
+function bioLista(){var a=load(BIO_KEY,null);return (a||[]).slice().sort(function(x,y){return x.date<y.date?-1:1})}
+function seedBio(){
+ try{
+  var cur=load(BIO_KEY,null);
+  if(cur&&cur.length)return;
+  save(BIO_KEY,JSON.parse(JSON.stringify(SEED_BIO)));
+ }catch(e){}
+}
+seedBio();
+function bioUltimo(){var b=bioLista();return b.length?b[b.length-1]:null}
+function bioPrimeiro(){var b=bioLista();return b.length?b[0]:null}
+function salvarBio(r){
+ var arr=bioLista();
+ var i=arr.findIndex(function(x){return x.date===r.date});
+ if(i>=0)arr[i]=r;else arr.push(r);
+ arr.sort(function(a,b){return a.date<b.date?-1:1});
+ save(BIO_KEY,arr);
+ // espelha o peso no registro de dieta do mesmo dia
+ try{
+  var d=getDia(r.date);
+  if(r.peso){d.peso=String(r.peso);salvarDia(d)}
+ }catch(e){}
+}
+
+function vBio(){
+ var b=bioLista();
+ var h='<div class="card"><h2>⚖️ Bioimpedância</h2><p class="muted">Registre o print do aparelho (Fitdays) em jejum. Estes dados alimentam o Painel.</p></div>';
+ if(b.length){
+  var u=b[b.length-1];
+  h+='<div class="kpi"><div class="k"><div class="v">'+u.peso+'</div><div class="l">peso kg</div></div><div class="k"><div class="v">'+u.gorduraPct+'%</div><div class="l">gordura</div></div><div class="k"><div class="v">'+u.muscularKg+'</div><div class="l">músculo kg</div></div><div class="k"><div class="v">'+u.visceral+'</div><div class="l">visceral</div></div></div>';
+  h+='<p class="tiny">Última leitura: '+fmtDate(u.date)+(u.hora?' às '+u.hora:'')+(u.jejum?' · jejum':' · fora do jejum')+'</p>';
+ }
+ h+='<div class="card"><h3>Nova leitura</h3>';
+ h+='<div class="grid2" style="margin-bottom:8px"><div class="fld"><label>Data</label><input type="date" id="bioDate" value="'+todayISO()+'" max="'+todayISO()+'"></div><div class="fld"><label>Hora</label><input type="time" id="bioHora" value="06:30"></div></div>';
+ h+='<div class="grid2" style="margin-bottom:8px"><div class="fld"><label>Peso (kg)</label><input type="text" inputmode="decimal" id="bioPeso" placeholder="97,7"></div><div class="fld"><label>IMC</label><input type="text" inputmode="decimal" id="bioImc" placeholder="31,5"></div></div>';
+ h+='<div class="grid2" style="margin-bottom:8px"><div class="fld"><label>Gordura %</label><input type="text" inputmode="decimal" id="bioGp" placeholder="32,5"></div><div class="fld"><label>Gordura kg</label><input type="text" inputmode="decimal" id="bioGk" placeholder="31,8"></div></div>';
+ h+='<div class="grid2" style="margin-bottom:8px"><div class="fld"><label>Músculo kg</label><input type="text" inputmode="decimal" id="bioMk" placeholder="61,8"></div><div class="fld"><label>Visceral</label><input type="text" inputmode="decimal" id="bioVis" placeholder="14"></div></div>';
+ h+='<div class="grid2" style="margin-bottom:8px"><div class="fld"><label>Água %</label><input type="text" inputmode="decimal" id="bioAgua" placeholder="47,4"></div><div class="fld"><label>TMB (kcal)</label><input type="text" inputmode="numeric" id="bioTmb" placeholder="1902"></div></div>';
+ h+='<label class="daybtn" style="cursor:pointer;margin-top:4px"><div style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="bioJejum" checked style="width:20px;height:20px"><span>Medida em jejum</span></div></label>';
+ h+='<button class="btn" style="margin-top:10px" onclick="addBio()">Salvar leitura</button></div>';
+ if(b.length>1){
+  h+='<div class="card"><h3>Histórico</h3>';
+  b.slice().reverse().forEach(function(r){
+   h+='<div class="hist-item"><div class="d">'+fmtDate(r.date)+'</div><div class="x" style="flex:1"><b>'+r.peso+' kg</b> · '+r.gorduraPct+'% ('+r.gorduraKg+' kg) · 💪'+r.muscularKg+' · V'+r.visceral+'</div><button class="xbtn" style="flex:0 0 auto;padding:6px 8px;color:var(--bad)" onclick="delBio(\''+r.date+'\')">🗑</button></div>';
+  });
+  h+='</div>';
+ }
+ return h;
+}
+function nBR(id){var v=document.getElementById(id).value;if(v==='')return null;var n=parseFloat(String(v).replace(',','.'));return isNaN(n)?null:n}
+function addBio(){
+ var d=document.getElementById('bioDate').value||todayISO();
+ var peso=nBR('bioPeso');
+ if(!peso){toast('Informe pelo menos o peso');return}
+ var r={date:d,hora:document.getElementById('bioHora').value||'',
+  peso:peso,imc:nBR('bioImc'),gorduraPct:nBR('bioGp'),gorduraKg:nBR('bioGk'),
+  muscularKg:nBR('bioMk'),visceral:nBR('bioVis'),aguaPct:nBR('bioAgua'),tmb:nBR('bioTmb'),
+  jejum:document.getElementById('bioJejum').checked};
+ salvarBio(r);render();toast('Bioimpedância salva ⚖️');
+}
+function delBio(d){
+ if(!confirm('Apagar a leitura de '+fmtDate(d)+'?'))return;
+ save(BIO_KEY,bioLista().filter(function(r){return r.date!==d}));render();toast('Leitura apagada');
+}
+
+// ===================== PAINEL (DASHBOARD) =====================
+function semanaISO(iso){var d=new Date(iso+'T12:00:00');var onejan=new Date(d.getFullYear(),0,1);return d.getFullYear()+'-'+Math.ceil((((d-onejan)/86400000)+onejan.getDay()+1)/7)}
+function vDash(){
+ var bio=bioLista(), ult=bioUltimo(), pri=bioPrimeiro();
+ var dietas=dietaLista();
+ var bps=bpLista();
+ var h='';
+ // ---- cabeçalho
+ h+='<div class="card"><h2>📊 Painel</h2><p class="muted">Tudo num lugar: peso e composição, dieta, treino e pressão.</p></div>';
+
+ // ---- bloco 1: peso e composição
+ if(ult){
+  var dPeso=(ult.peso-pri.peso), dGord=(ult.gorduraKg-pri.gorduraKg), dMusc=(ult.muscularKg-pri.muscularKg);
+  var corPeso=dPeso<0?'var(--ok)':'var(--warn)';
+  h+='<div class="card"><h3>Peso e composição</h3>';
+  h+='<div class="kpi"><div class="k"><div class="v" style="color:'+corPeso+'">'+ult.peso+'</div><div class="l">peso kg '+(dPeso<=0?'▼':'▲')+Math.abs(dPeso).toFixed(1)+'</div></div>'+
+     '<div class="k"><div class="v" style="color:'+(dGord<0?'var(--ok)':'var(--bad)')+'">'+ult.gorduraKg+'</div><div class="l">gordura kg '+(dGord<=0?'▼':'▲')+Math.abs(dGord).toFixed(1)+'</div></div>'+
+     '<div class="k"><div class="v" style="color:'+(dMusc>=0?'var(--ok)':'var(--warn)')+'">'+ult.muscularKg+'</div><div class="l">músculo '+(dMusc>=0?'▲':'▼')+Math.abs(dMusc).toFixed(1)+'</div></div></div>';
+  // gráfico de peso
+  var hist=bio.slice(-14);
+  var maxP=Math.max.apply(null,hist.map(function(x){return x.peso})), minP=Math.min.apply(null,hist.map(function(x){return x.peso}));
+  var rng=Math.max(1,maxP-minP);
+  h+='<div class="chart" style="margin-top:4px">';
+  hist.forEach(function(x){
+   var w=Math.round(30+((x.peso-minP)/rng)*70);
+   h+='<div class="bar"><div class="lbl">'+fmtDate(x.date).slice(0,5)+'</div><div class="track"><div class="fill" style="width:'+w+'%"></div></div><div class="val">'+x.peso+' kg</div></div>';
+  });
+  h+='</div>';
+  var metaKg=Math.round(ult.peso*0.93*10)/10;
+  var falta=(ult.peso-metaKg);
+  h+='<p class="tiny" style="margin-top:8px">Meta de −7% (reverter esteatose): <b>'+metaKg.toFixed(1)+' kg</b> · faltam <b>'+falta.toFixed(1)+' kg</b></p>';
+  if(ult.visceral)h+='<p class="tiny">Gordura visceral <b>'+ult.visceral+'</b> (meta &lt;10) · água '+ult.aguaPct+'% · TMB '+(ult.tmb||'—')+' kcal</p>';
+  h+='<button class="btn sec" style="margin-top:10px" data-goview="bio">⚖️ Registrar bioimpedância</button></div>';
+ }
+
+ // ---- bloco 2: dieta (média 7 dias)
+ if(dietas.length){
+  var sem=dietas.slice(-7).map(function(r){return totais(r)});
+  var mk=Math.round(sem.reduce(function(a,t){return a+t.kcal},0)/sem.length);
+  var mp=Math.round(sem.reduce(function(a,t){return a+t.prot},0)/sem.length);
+  var hj=getDia(todayISO()), th=totais(hj);
+  h+='<div class="card"><h3>Dieta — hoje e média</h3>';
+  h+='<div class="kpi"><div class="k"><div class="v">'+th.kcal+'</div><div class="l">kcal hoje / '+META_KCAL+'</div></div>'+
+     '<div class="k"><div class="v" style="color:'+(th.prot>=META_PROT*0.9?'var(--ok)':'var(--warn)')+'">'+th.prot+'</div><div class="l">prot. hoje / '+META_PROT+'</div></div>'+
+     '<div class="k"><div class="v">'+mk+'</div><div class="l">média 7d kcal</div></div>'+
+     '<div class="k"><div class="v">'+mp+'</div><div class="l">média 7d prot.</div></div></div>';
+  h+='<div class="bar2"><div class="fill '+(th.prot>=META_PROT*0.9?'ok':(th.prot>=META_PROT*0.7?'warn':'bad'))+'" style="width:'+Math.min(100,Math.round(th.prot/META_PROT*100))+'%"></div></div>';
+  h+='<p class="tiny" style="margin-top:6px">Proteína de hoje: '+th.prot+' de '+META_PROT+' g</p>';
+  h+='<button class="btn sec" style="margin-top:10px" data-goview="dieta">🍽️ Abrir dieta</button></div>';
+ }
+
+ // ---- bloco 3: treino na semana
+ var hoje=todayISO();
+ var wk=semanaISO(hoje);
+ var treinosSem=log.filter(function(l){return semanaISO(l.date)===wk&&l.dayId!=='cardio'});
+ var cardioSem=log.filter(function(l){return semanaISO(l.date)===wk&&l.dayId==='cardio'});
+ h+='<div class="card"><h3>Treino nesta semana</h3>';
+ h+='<div class="kpi"><div class="k"><div class="v" style="color:'+(treinosSem.length>=2?'var(--ok)':'var(--warn)')+'">'+treinosSem.length+'/3</div><div class="l">força</div></div>'+
+    '<div class="k"><div class="v" style="color:'+(cardioSem.length>=3?'var(--ok)':'var(--warn)')+'">'+cardioSem.length+'/4</div><div class="l">cardio</div></div>'+
+    '<div class="k"><div class="v">'+log.length+'</div><div class="l">total geral</div></div></div>';
+ var ultT=log.slice().reverse().find(function(l){return l.dayId!=='cardio'});
+ h+='<p class="tiny">Último treino: '+(ultT?esc(ultT.dayName)+' em '+fmtDate(ultT.date):'—')+'</p>';
+ h+='<button class="btn sec" style="margin-top:10px" data-goview="hoje">💪 Registrar treino</button></div>';
+
+ // ---- bloco 4: pressão
+ if(bps.length){
+  var u2=bps[0], c2=bpCls(u2.sys,u2.dia);
+  var s7=bps.slice(0,7);
+  var ms=Math.round(s7.reduce(function(a,r){return a+r.sys},0)/s7.length);
+  var md=Math.round(s7.reduce(function(a,r){return a+r.dia},0)/s7.length);
+  h+='<div class="card"><h3>Pressão arterial</h3>';
+  h+='<div class="kpi"><div class="k"><div class="v">'+u2.sys+'/'+u2.dia+'</div><div class="l">última ('+fmtDate(u2.date).slice(0,5)+')</div></div>'+
+     '<div class="k"><div class="v">'+ms+'/'+md+'</div><div class="l">média '+s7.length+' medidas</div></div></div>';
+  h+='<p><span class="pill '+c2.cls+'">'+c2.label+'</span></p>';
+  h+='<button class="btn sec" style="margin-top:10px" data-goview="pressao">🩺 Abrir pressão</button></div>';
+ } else {
+  h+='<div class="card"><h3>Pressão arterial</h3><p class="muted">Nenhuma medida registrada.</p><button class="btn sec" style="margin-top:10px" data-goview="pressao">🩺 Registrar pressão</button></div>';
+ }
+
+ // ---- bloco 5: destaques / alertas
+ var alertas=[];
+ if(ult&&ult.visceral>=13)alertas.push('Visceral '+ult.visceral+' — meta abaixo de 10');
+ if(dietas.length){var sp=dietas.slice(-7).map(function(r){return totais(r)});var mp2=Math.round(sp.reduce(function(a,t){return a+t.prot},0)/sp.length);if(mp2<META_PROT-15)alertas.push('Proteína média em '+mp2+' g — abaixo dos '+META_PROT+' g (protege o músculo)')}
+ if(ult&&pri&&(ult.muscularKg-pri.muscularKg)<-0.4)alertas.push('Músculo caiu '+(ult.muscularKg-pri.muscularKg).toFixed(1)+' kg — prioridade: proteína');
+ if(!cardioSem.length)alertas.push('Nenhum cardio registrado nesta semana');
+ if(alertas.length){
+  h+='<div class="card"><h3>Pontos de atenção</h3>';
+  alertas.forEach(function(a){h+='<p class="tiny" style="padding:6px 0;border-bottom:1px solid var(--line)">• '+esc(a)+'</p>'});
+  h+='</div>';
+ }
+ return h;
 }
 
 // ===================== DIETA (v3.3 — banco de alimentos + checkboxes) =====================
@@ -845,7 +1028,7 @@ function vCfg(){
  h+='<div class="btnrow"><button class="btn sec" data-refresh="1">🔄 Atualizar app (buscar versão nova)</button></div>';
  h+='<div class="btnrow"><button class="btn danger" data-wipe="1">Apagar histórico</button></div></div>';
  const _a=load(ARCH_KEY,[]);
- h+='<div class="card"><h2>Sobre</h2><p class="muted">Plano Push/Pull/Legs 3x/semana · ~45 min por sessão.<br>Versão 3.5 · atualizado em 29/11/2026 · +codorna, suíno assado, frango assado.<br>'+( _a.length?('Treinos antigos preservados: '+_a.map(function(d){return esc(d.name)}).join(', ')+'.<br>'):'')+'Para mudanças estruturais, peça ao Side no Maestro.</p></div>';
+ h+='<div class="card"><h2>Sobre</h2><p class="muted">Plano Push/Pull/Legs 3x/semana · ~45 min por sessão.<br>Versão 4.0 · 29/11/2026 · Painel com bioimpedância + memória de carga.<br>'+( _a.length?('Treinos antigos preservados: '+_a.map(function(d){return esc(d.name)}).join(', ')+'.<br>'):'')+'Para mudanças estruturais, peça ao Side no Maestro.</p></div>';
  return h;
 }
 function doExport(){const blob=new Blob([JSON.stringify({plan,log,arch:load(ARCH_KEY,[]),bp:load(BP_KEY,[]),dieta:load(DIETA_KEY,[]),exported:todayISO()},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='treino-backup-'+todayISO()+'.json';a.click()}
@@ -918,13 +1101,14 @@ function beep(){
 }
 document.addEventListener('click',function(ev){
  var t=ev.target;
- while(t&&t!==document&&!(t.getAttribute&&(t.getAttribute('data-open')||t.getAttribute('data-edit')||t.getAttribute('data-back')||t.getAttribute('data-cancelplan')||t.getAttribute('data-import')||t.getAttribute('data-wipe')||t.getAttribute('data-done')||t.getAttribute('data-timer')||t.getAttribute('data-stop')||t.getAttribute('data-add')||t.getAttribute('data-refresh')))){t=t.parentElement}
+ while(t&&t!==document&&!(t.getAttribute&&(t.getAttribute('data-goview')||t.getAttribute('data-open')||t.getAttribute('data-edit')||t.getAttribute('data-back')||t.getAttribute('data-cancelplan')||t.getAttribute('data-import')||t.getAttribute('data-wipe')||t.getAttribute('data-done')||t.getAttribute('data-timer')||t.getAttribute('data-stop')||t.getAttribute('data-add')||t.getAttribute('data-refresh')))){t=t.parentElement}
  if(!t||t===document||!t.getAttribute)return;
  if(t.getAttribute('data-refresh')){ev.preventDefault();hardReload();return}
  if(t.getAttribute('data-done')){ev.preventDefault();toggleEx(parseInt(t.getAttribute('data-done'),10));return}
  if(t.getAttribute('data-timer')){ev.preventDefault();startTimer(parseInt(t.getAttribute('data-timer'),10),parseInt(t.getAttribute('data-rest'),10)||60);return}
  if(t.getAttribute('data-stop')){ev.preventDefault();for(var z in timers){stopTimer(parseInt(z,10))}return}
  if(t.getAttribute('data-add')){ev.preventDefault();addTimer(parseInt(t.getAttribute('data-add'),10),30);return}
+ if(t.getAttribute('data-goview')){ev.preventDefault();view=t.getAttribute('data-goview');render();return}
  if(t.getAttribute('data-open')){ev.preventDefault();openDay(t.getAttribute('data-open'),t.getAttribute('data-date')||todayISO());return}
  if(t.getAttribute('data-edit')){ev.preventDefault();editDay(t.getAttribute('data-edit'));return}
  if(t.getAttribute('data-back')){ev.preventDefault();view='hoje';curDate=null;render();return}
