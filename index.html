@@ -489,6 +489,9 @@ var ALIM=[
  ["Abacate","100g",96,1,6,9],
  ["Bolacha água e sal","un",25,0.5,3.5,1.2],
  ["Sassami empanado","un",110,9,7,5],
+ ["Ovo de codorna","un",22,1.8,0.1,1.5],
+ ["Carne suína assada","100g",200,25,0,11],
+ ["Frango assado","100g",190,27,0,9],
  ["Gelatina zero","un",15,1,1,0],
  ["Mousse/pudim diet","un",90,3,12,3]
 ];
@@ -842,7 +845,7 @@ function vCfg(){
  h+='<div class="btnrow"><button class="btn sec" data-refresh="1">🔄 Atualizar app (buscar versão nova)</button></div>';
  h+='<div class="btnrow"><button class="btn danger" data-wipe="1">Apagar histórico</button></div></div>';
  const _a=load(ARCH_KEY,[]);
- h+='<div class="card"><h2>Sobre</h2><p class="muted">Plano Push/Pull/Legs 3x/semana · ~45 min por sessão.<br>Versão 3.4 · atualizado em 28/11/2026 · status das refeições e histórico completo.<br>'+( _a.length?('Treinos antigos preservados: '+_a.map(function(d){return esc(d.name)}).join(', ')+'.<br>'):'')+'Para mudanças estruturais, peça ao Side no Maestro.</p></div>';
+ h+='<div class="card"><h2>Sobre</h2><p class="muted">Plano Push/Pull/Legs 3x/semana · ~45 min por sessão.<br>Versão 3.5 · atualizado em 29/11/2026 · +codorna, suíno assado, frango assado.<br>'+( _a.length?('Treinos antigos preservados: '+_a.map(function(d){return esc(d.name)}).join(', ')+'.<br>'):'')+'Para mudanças estruturais, peça ao Side no Maestro.</p></div>';
  return h;
 }
 function doExport(){const blob=new Blob([JSON.stringify({plan,log,arch:load(ARCH_KEY,[]),bp:load(BP_KEY,[]),dieta:load(DIETA_KEY,[]),exported:todayISO()},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='treino-backup-'+todayISO()+'.json';a.click()}
