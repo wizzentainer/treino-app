@@ -729,37 +729,37 @@ seedDietaV3();
 var MENU={
  0:{n:'Domingo (descanso)',r:[
    ['cafe',['Ovo cozido',2],['Iogurte natural',1],['Café com leite',1]],
-   ['almoco',['Carne bovina assada',2],['Arroz branco',1],['Legumes/jardineira',1],['Maionese',1]],
+   ['almoco',['Carne bovina assada',1],['Arroz branco',1],['Feijão',1],['Salada (folhas)',1]],
    ['lanche',['Queijo branco',1],['Ovo cozido',2],['Maçã',1]],
    ['jantar',['Ovo cozido',3],['Salada (folhas)',1],['Gelatina zero',1]]]},
  1:{n:'Segunda (Push)',r:[
    ['cafe',['Ovo mexido',2],['Aveia',1],['Banana',1],['Café com leite',1]],
-   ['almoco',['Sassami grelhado',1],['Arroz branco',1],['Feijão',1],['Salada (folhas)',1]],
+   ['almoco',['Frango assado',1],['Sassami grelhado',1],['Arroz branco',1],['Feijão',1],['Legumes/jardineira',1],['Salada (folhas)',1]],
    ['lanche',['Ovo cozido',2],['Banana',1]],
    ['jantar',['Meu Menu carne moída',1],['Salada (folhas)',1],['Gelatina zero',1]]]},
  2:{n:'Terça (cardio)',r:[
    ['cafe',['Ovo frito (sem óleo)',2],['Pão de forma',1],['Banana',1],['Café com leite',1]],
-   ['almoco',['Frango grelhado (peito)',1],['Arroz integral',1],['Feijão',1],['Legumes/jardineira',1]],
+   ['almoco',['Carne bovina assada',1],['Sassami grelhado',1],['Arroz branco',1],['Feijão',1],['Salada (folhas)',1]],
    ['lanche',['Ovo cozido',2],['Banana',1]],
    ['jantar',['Sardinha (lata escorrida)',1],['Ovo cozido',2],['Salada (folhas)',1]]]},
  3:{n:'Quarta (Pull)',r:[
    ['cafe',['Ovo mexido',2],['Aveia',1],['Banana',1],['Café com leite',1]],
-   ['almoco',['Sassami grelhado',1],['Batata cozida',1],['Feijão',1],['Beterraba',1],['Salada (folhas)',1]],
+   ['almoco',['Carne bovina assada',1],['Sassami grelhado',1],['Arroz branco',1],['Feijão',1],['Legumes/jardineira',1],['Salada (folhas)',1]],
    ['lanche',['Queijo branco',2],['Banana',1]],
    ['jantar',['Meu Menu fricassê',1],['Salada (folhas)',1],['Mousse/pudim diet',1]]]},
  4:{n:'Quinta (cardio)',r:[
    ['cafe',['Ovo frito (sem óleo)',2],['Pão de forma',1],['Iogurte natural',1],['Café com leite',1]],
-   ['almoco',['Frango grelhado (peito)',1],['Arroz branco',1],['Feijão',1],['Legumes/jardineira',1],['Salada (folhas)',1]],
+   ['almoco',['Frango assado',1],['Sassami grelhado',1],['Arroz branco',1],['Feijão',1],['Legumes/jardineira',1],['Salada (folhas)',1]],
    ['lanche',['Ovo cozido',3],['Maçã',1]],
    ['jantar',['Ovo mexido',4],['Salada (folhas)',1]]]},
  5:{n:'Sexta (Legs) ★ mais carboidrato',r:[
    ['cafe',['Ovo mexido',2],['Aveia',1],['Banana',2],['Café com leite',1]],
-   ['almoco',['Frango grelhado (peito)',1],['Arroz branco',1],['Feijão',1],['Salada (folhas)',1],['Laranja',1]],
+   ['almoco',['Frango grelhado (peito)',1],['Sassami grelhado',1],['Arroz branco',1],['Feijão',1],['Salada (folhas)',1],['Laranja',1]],
    ['lanche',['Ovo cozido',2],['Pão de forma',1],['Banana',1]],
    ['jantar',['Meu Menu fricassê',1],['Salada (folhas)',1],['Gelatina zero',1]]]},
  6:{n:'Sábado',r:[
    ['cafe',['Ovo cozido',2],['Iogurte natural',1],['Café com leite',1]],
-   ['almoco',['Sardinha (lata escorrida)',1],['Arroz branco',1],['Salada (folhas)',1]],
+   ['almoco',['Frango grelhado (peito)',1],['Sassami grelhado',1],['Arroz branco',1],['Feijão',1],['Salada (folhas)',1]],
    ['lanche',['Ovo cozido',3],['Banana',2],['Café com leite',1]],
    ['jantar',['Meu Menu fricassê',1],['Salada (folhas)',1]]]}
 };
@@ -1035,7 +1035,7 @@ function vCfg(){
  h+='<div class="btnrow"><button class="btn sec" data-refresh="1">🔄 Atualizar app (buscar versão nova)</button></div>';
  h+='<div class="btnrow"><button class="btn danger" data-wipe="1">Apagar histórico</button></div></div>';
  const _a=load(ARCH_KEY,[]);
- h+='<div class="card"><h2>Sobre</h2><p class="muted">Plano Push/Pull/Legs 3x/semana · ~45 min por sessão.<br>Versão 4.1 · 30/11/2026 · bioimpedância até 30/11.<br>'+( _a.length?('Treinos antigos preservados: '+_a.map(function(d){return esc(d.name)}).join(', ')+'.<br>'):'')+'Para mudanças estruturais, peça ao Side no Maestro.</p></div>';
+ h+='<div class="card"><h2>Sobre</h2><p class="muted">Plano Push/Pull/Legs 3x/semana · ~45 min por sessão.<br>Versão 4.2 · 30/11/2026 · cardápio da semana 30/11 a 06/12.<br>'+( _a.length?('Treinos antigos preservados: '+_a.map(function(d){return esc(d.name)}).join(', ')+'.<br>'):'')+'Para mudanças estruturais, peça ao Side no Maestro.</p></div>';
  return h;
 }
 function doExport(){const blob=new Blob([JSON.stringify({plan,log,arch:load(ARCH_KEY,[]),bp:load(BP_KEY,[]),dieta:load(DIETA_KEY,[]),exported:todayISO()},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='treino-backup-'+todayISO()+'.json';a.click()}
