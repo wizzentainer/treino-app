@@ -637,6 +637,11 @@ function dietaLista(){var a=load(DIETA_KEY,[]);return a.slice().sort(function(x,
 // ---- Banco de alimentos: por unidade/porção indicada ----
 // [nome, unidade, kcal, prot, carb, gord]
 var ALIM=[
+ // whey e suplementos
+ ["Whey XPRO 30g (1 dose)","dose",117,25,2,1],
+ ["Whey XPRO + 250ml água","dose",117,25,2,1],
+ ["Whey XPRO + 250ml leite A2","dose",277,33,14,10],
+ ["Creatina 5g","dose",0,0,0,0],
  // ovos e proteínas
  ["Ovo cozido","un",78,7,0.6,5.3],
  ["Ovo frito (sem óleo)","un",90,7,0.5,6.5],
@@ -730,37 +735,37 @@ var MENU={
  0:{n:'Domingo (descanso · casa)',r:[
    ['cafe',['Ovo cozido',2],['Iogurte natural',1],['Café com leite',1]],
    ['almoco',['Ovo cozido',1],['Sardinha (lata escorrida)',1],['Arroz branco',1],['Feijão',1],['Salada (folhas)',1]],
-   ['lanche',['Queijo branco',1],['Ovo cozido',2],['Maçã',1]],
+   ['lanche',['Whey XPRO 30g (1 dose)',1],['Maçã',1]],
    ['jantar',['Ovo cozido',3],['Salada (folhas)',1],['Gelatina zero',1]]]},
  1:{n:'Segunda (Push)',r:[
    ['cafe',['Ovo mexido',2],['Aveia',1],['Banana',1],['Café com leite',1]],
    ['almoco',['Frango assado',1],['Sassami grelhado',1],['Arroz branco',1],['Feijão',1],['Legumes/jardineira',1],['Salada (folhas)',1]],
-   ['lanche',['Ovo cozido',2],['Banana',1]],
+   ['lanche',['Whey XPRO 30g (1 dose)',1],['Banana',1]],
    ['jantar',['Meu Menu carne moída',1],['Salada (folhas)',1],['Gelatina zero',1]]]},
  2:{n:'Terça (cardio)',r:[
    ['cafe',['Ovo frito (sem óleo)',2],['Pão de forma',1],['Banana',1],['Café com leite',1]],
    ['almoco',['Carne bovina assada',1],['Sassami grelhado',1],['Arroz branco',1],['Feijão',1],['Salada (folhas)',1]],
-   ['lanche',['Ovo cozido',2],['Banana',1]],
+   ['lanche',['Whey XPRO 30g (1 dose)',1],['Banana',1]],
    ['jantar',['Sardinha (lata escorrida)',1],['Ovo cozido',2],['Salada (folhas)',1]]]},
  3:{n:'Quarta (Pull)',r:[
    ['cafe',['Ovo mexido',2],['Aveia',1],['Banana',1],['Café com leite',1]],
    ['almoco',['Carne bovina assada',1],['Sassami grelhado',1],['Arroz branco',1],['Feijão',1],['Legumes/jardineira',1],['Salada (folhas)',1]],
-   ['lanche',['Queijo branco',2],['Banana',1]],
+   ['lanche',['Whey XPRO 30g (1 dose)',1],['Banana',1]],
    ['jantar',['Meu Menu fricassê',1],['Salada (folhas)',1],['Mousse/pudim diet',1]]]},
  4:{n:'Quinta (cardio)',r:[
    ['cafe',['Ovo frito (sem óleo)',2],['Pão de forma',1],['Iogurte natural',1],['Café com leite',1]],
    ['almoco',['Frango assado',1],['Sassami grelhado',1],['Arroz branco',1],['Feijão',1],['Legumes/jardineira',1],['Salada (folhas)',1]],
-   ['lanche',['Ovo cozido',3],['Maçã',1]],
+   ['lanche',['Whey XPRO 30g (1 dose)',1],['Maçã',1]],
    ['jantar',['Ovo mexido',4],['Salada (folhas)',1]]]},
  5:{n:'Sexta (Legs) ★ mais carboidrato',r:[
    ['cafe',['Ovo mexido',2],['Aveia',1],['Banana',2],['Café com leite',1]],
    ['almoco',['Frango grelhado (peito)',1],['Sassami grelhado',1],['Arroz branco',1],['Feijão',1],['Salada (folhas)',1],['Laranja',1]],
-   ['lanche',['Ovo cozido',2],['Pão de forma',1],['Banana',1]],
+   ['lanche',['Whey XPRO 30g (1 dose)',1],['Pão de forma',1],['Banana',1]],
    ['jantar',['Meu Menu fricassê',1],['Salada (folhas)',1],['Gelatina zero',1]]]},
  6:{n:'Sábado (casa)',r:[
    ['cafe',['Ovo cozido',2],['Iogurte natural',1],['Café com leite',1]],
    ['almoco',['Frango grelhado (peito)',2],['Arroz branco',1],['Feijão',1],['Salada (folhas)',1],['Beterraba',1]],
-   ['lanche',['Ovo cozido',3],['Banana',2],['Café com leite',1]],
+   ['lanche',['Whey XPRO 30g (1 dose)',1],['Banana',2]],
    ['jantar',['Meu Menu fricassê',1],['Salada (folhas)',1]]]}
 };
 function findAlim(nome){for(var i=0;i<ALIM.length;i++){if(ALIM[i][0]===nome)return ALIM[i]}return null}
@@ -1035,7 +1040,7 @@ function vCfg(){
  h+='<div class="btnrow"><button class="btn sec" data-refresh="1">🔄 Atualizar app (buscar versão nova)</button></div>';
  h+='<div class="btnrow"><button class="btn danger" data-wipe="1">Apagar histórico</button></div></div>';
  const _a=load(ARCH_KEY,[]);
- h+='<div class="card"><h2>Sobre</h2><p class="muted">Plano Push/Pull/Legs 3x/semana · ~45 min por sessão.<br>Versão 4.3 · 30/11/2026 · refeitório seg-sex, almoço em casa no fim de semana.<br>'+( _a.length?('Treinos antigos preservados: '+_a.map(function(d){return esc(d.name)}).join(', ')+'.<br>'):'')+'Para mudanças estruturais, peça ao Side no Maestro.</p></div>';
+ h+='<div class="card"><h2>Sobre</h2><p class="muted">Plano Push/Pull/Legs 3x/semana · ~45 min por sessão.<br>Versão 4.4 · 30/11/2026 · whey XPRO no lanche e no pós-treino.<br>'+( _a.length?('Treinos antigos preservados: '+_a.map(function(d){return esc(d.name)}).join(', ')+'.<br>'):'')+'Para mudanças estruturais, peça ao Side no Maestro.</p></div>';
  return h;
 }
 function doExport(){const blob=new Blob([JSON.stringify({plan,log,arch:load(ARCH_KEY,[]),bp:load(BP_KEY,[]),dieta:load(DIETA_KEY,[]),exported:todayISO()},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='treino-backup-'+todayISO()+'.json';a.click()}
