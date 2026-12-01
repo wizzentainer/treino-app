@@ -669,6 +669,8 @@ var ALIM=[
  ["Banana","un",90,1,23,0.3],
  ["Maçã","un",70,0.3,19,0.3],
  ["Laranja","un",60,1,15,0.2],
+ ["Risoto de frango","4 colheres (~300g)",390,20,48,13],
+ ["Risoto de frango (100g)","100g",130,7,16,4.3],
  ["Empadão de frango","fatia",380,15,38,18],
  ["Pizza borda fina","fatia",270,11,33,10],
  // vegetais
@@ -1040,7 +1042,7 @@ function vCfg(){
  h+='<div class="btnrow"><button class="btn sec" data-refresh="1">🔄 Atualizar app (buscar versão nova)</button></div>';
  h+='<div class="btnrow"><button class="btn danger" data-wipe="1">Apagar histórico</button></div></div>';
  const _a=load(ARCH_KEY,[]);
- h+='<div class="card"><h2>Sobre</h2><p class="muted">Plano Push/Pull/Legs 3x/semana · ~45 min por sessão.<br>Versão 4.4 · 30/11/2026 · whey XPRO no lanche e no pós-treino.<br>'+( _a.length?('Treinos antigos preservados: '+_a.map(function(d){return esc(d.name)}).join(', ')+'.<br>'):'')+'Para mudanças estruturais, peça ao Side no Maestro.</p></div>';
+ h+='<div class="card"><h2>Sobre</h2><p class="muted">Plano Push/Pull/Legs 3x/semana · ~45 min por sessão.<br>Versão 4.5 · 01/12/2026 · risoto de frango no banco de alimentos.<br>'+( _a.length?('Treinos antigos preservados: '+_a.map(function(d){return esc(d.name)}).join(', ')+'.<br>'):'')+'Para mudanças estruturais, peça ao Side no Maestro.</p></div>';
  return h;
 }
 function doExport(){const blob=new Blob([JSON.stringify({plan,log,arch:load(ARCH_KEY,[]),bp:load(BP_KEY,[]),dieta:load(DIETA_KEY,[]),exported:todayISO()},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='treino-backup-'+todayISO()+'.json';a.click()}
