@@ -101,6 +101,13 @@ nav button .ic{font-size:17px}
 .pill.ok{background:rgba(46,204,113,.15);border-color:rgba(46,204,113,.45);color:var(--ok)}
 .pill.warn{background:rgba(243,156,18,.15);border-color:rgba(243,156,18,.45);color:var(--warn)}
 .pill.bad{background:rgba(231,76,60,.15);border-color:rgba(231,76,60,.45);color:var(--bad)}
+.alimRow{padding:10px 0;border-bottom:1px solid var(--line)}
+.alimRow .t{font-size:14px;font-weight:600}
+.alimRow .s{font-size:11px;color:var(--mut);margin-top:2px}
+.pillb{font-size:11px;padding:5px 10px;border-radius:99px;border:1px solid var(--line);background:var(--card2);color:var(--mut);cursor:pointer}
+.pillb.on{background:rgba(46,204,113,.18);border-color:rgba(46,204,113,.5);color:var(--ok)}
+.catHdr{display:flex;justify-content:space-between;align-items:center;margin:16px 0 4px}
+.catHdr h3{margin:0}
 .bar2{height:8px;background:var(--card2);border-radius:99px;overflow:hidden;margin-top:6px}
 .bar2 .fill{height:100%;border-radius:99px;transition:width .3s}
 .bar2 .fill.ok{background:var(--ok)}
@@ -639,60 +646,128 @@ function dietaLista(){var a=load(DIETA_KEY,[]);return a.slice().sort(function(x,
 // ---- Banco de alimentos: por unidade/porção indicada ----
 // [nome, unidade, kcal, prot, carb, gord]
 var ALIM=[
- // whey e suplementos
- ["Whey XPRO 30g (1 dose)","dose",117,25,2,1],
- ["Whey XPRO + 250ml água","dose",117,25,2,1],
- ["Whey XPRO + 250ml leite A2","dose",277,33,14,10],
- ["Creatina 5g","dose",0,0,0,0],
- // ovos e proteínas
- ["Ovo cozido","un",78,7,0.6,5.3],
- ["Ovo frito (sem óleo)","un",90,7,0.5,6.5],
- ["Ovo mexido","un",91,7,0.6,6.7],
- ["Meu Menu fricassê","pote 300g",400,42,35,12],
- ["Meu Menu carne moída","pote 330g",430,45,30,14],
- ["Sassami grelhado","filé 150g",175,33,0,3.5],
- ["Frango grelhado (peito)","100g",165,31,0,3.6],
- ["Carne de porco magra","100g",230,25,0,14],
- ["Carne bovina assada","100g",185,27,0,8],
- ["Sardinha (lata escorrida)","lata",170,22,0,9],
- ["Atum (lata em água)","lata",130,26,0,1],
- ["Queijo branco","fatia 30g",78,6,0.5,5.5],
- ["Iogurte natural","pote 170g",110,6,8,5],
- // carboidratos
- ["Arroz branco","4 colheres",160,3,35,0.3],
- ["Arroz integral","4 colheres",150,3.5,31,1],
- ["Feijão","concha",110,7,18,1],
- ["Macarrão","4 colheres",220,7,43,1],
- ["Pão francês","un",80,3,16,0.5],
- ["Pão de forma","fatia",70,2.5,13,1],
- ["Batata cozida","100g",86,2,19,0.1],
- ["Batata frita/rústica","100g",160,2,25,6],
- ["Aveia","3 colheres (30g)",115,4,20,2.5],
- ["Banana","un",90,1,23,0.3],
- ["Maçã","un",70,0.3,19,0.3],
- ["Laranja","un",60,1,15,0.2],
- ["Risoto de frango","4 colheres (~300g)",390,20,48,13],
- ["Risoto de frango (100g)","100g",130,7,16,4.3],
- ["Empadão de frango","fatia",380,15,38,18],
- ["Pizza borda fina","fatia",270,11,33,10],
- // vegetais
- ["Salada (folhas)","prato",40,1.5,5,1.5],
- ["Legumes/jardineira","porção",90,3,14,2.5],
- ["Beterraba","porção",80,2,17,0.2],
- ["Seleta de legumes","porção",70,3,11,1.5],
- // extras
- ["Maionese","colher",110,0.3,1,12],
- ["Farofa","colher",90,1,11,5],
- ["Requeijão","colher",60,1,1.5,5.5],
- ["Café com leite","xícara",60,3,5,3],
- ["Abacate","100g",96,1,6,9],
- ["Bolacha água e sal","un",25,0.5,3.5,1.2],
- ["Sassami empanado","un",110,9,7,5],
- ["Ovo de codorna","un",22,1.8,0.1,1.5],
- ["Carne suína assada","100g",200,25,0,11],
- ["Frango assado","100g",190,27,0,9],
- ["Gelatina zero","un",15,1,1,0],
- ["Mousse/pudim diet","un",90,3,12,3]
+ ["Whey XPRO 30g (1 dose)","dose",117,25,2,1,["lanche","cafe"]],
+ ["Whey XPRO + 250ml leite A2","dose",277,33,14,10,["lanche","jantar"]],
+ ["Ovo cozido","un",78,7,0.6,5.3,["cafe","lanche"]],
+ ["Ovo frito (sem óleo)","un",90,7,0.5,6.5,["cafe","jantar"]],
+ ["Ovo mexido","un",91,7,0.6,6.7,["cafe","jantar"]],
+ ["Ovo de codorna","un",22,1.8,0.1,1.5,["lanche"]],
+ ["Clara de ovo","un",17,3.6,0.2,0.1,["cafe","lanche"]],
+ ["Filé de coxa assado (refeitório)","porção 150g",280,32,0,17,["almoco"]],
+ ["Frango grelhado (peito)","100g",165,31,0,3.6,["almoco","jantar"]],
+ ["Filé de frango grelhado (refeitório)","porção 150g",250,46,0,5.4,["almoco"]],
+ ["Sassami grelhado","filé 150g",175,33,0,3.5,["almoco","jantar"]],
+ ["Frango assado","100g",190,27,0,9,["almoco","jantar"]],
+ ["Bobó de frango (refeitório)","porção 200g",290,22,16,15,["almoco"]],
+ ["Frango desfiado com creme","porção 150g",260,24,8,14,["almoco"]],
+ ["Carne moída (refeitório)","porção 120g",250,24,3,16,["almoco"]],
+ ["Carne de panela (refeitório)","porção 120g",265,26,2,17,["almoco"]],
+ ["Carne bovina assada","100g",185,27,0,8,["almoco","jantar"]],
+ ["Carne assada ao molho (refeitório)","porção 120g",270,26,3,17,["almoco"]],
+ ["Alcatra grelhada (refeitório)","porção 150g",245,38,0,9,["almoco"]],
+ ["Copa lombo assado (refeitório)","porção 120g",270,25,1,18,["almoco"]],
+ ["Carne de porco magra","100g",230,25,0,14,["almoco","jantar"]],
+ ["Suíno assado (refeitório)","porção 120g",285,25,1,20,["almoco"]],
+ ["Suíno crocante (refeitório)","porção 120g",350,24,6,26,["extra"]],
+ ["Toscana grelhada (refeitório)","porção 100g",290,18,1,24,["almoco"]],
+ ["Hambúrguer assado (refeitório)","un",230,16,6,16,["almoco"]],
+ ["Cachorro-quente (refeitório)","un",290,12,26,15,["extra"]],
+ ["Calabresa (refeitório)","porção 80g",270,15,2,22,["extra"]],
+ ["Sardinha (lata escorrida)","lata",170,22,0,9,["jantar","lanche"]],
+ ["Atum (lata em água)","lata",130,26,0,1,["jantar","lanche"]],
+ ["Tilápia grelhada","filé 150g",190,34,0,6,["almoco","jantar"]],
+ ["Salmão grelhado","filé 150g",310,31,0,20,["almoco","jantar"]],
+ ["Camarão cozido","100g",99,24,0,0.3,["almoco","jantar"]],
+ ["Meu Menu fricassê","pote 300g",400,42,35,12,["jantar"]],
+ ["Meu Menu carne moída","pote 330g",430,45,30,14,["jantar"]],
+ ["Empadão de frango","fatia",380,15,38,18,["extra"]],
+ ["Sassami empanado","un",110,9,7,5,["extra"]],
+ ["Queijo branco","fatia 30g",78,6,0.5,5.5,["cafe","lanche"]],
+ ["Queijo mussarela","fatia 30g",95,6.5,0.5,7.5,["lanche"]],
+ ["Ricota","colher 30g",40,4,1,2.5,["cafe","lanche"]],
+ ["Presunto","fatia 15g",20,2.5,0.2,1,["lanche"]],
+ ["Peito de peru","fatia 15g",17,2.8,0.3,0.5,["lanche"]],
+ ["Iogurte natural","pote 170g",110,6,8,5,["cafe","lanche"]],
+ ["Iogurte grego zero","pote 120g",70,10,5,0,["cafe","lanche"]],
+ ["Leite desnatado","copo 200ml",70,7,10,0.4,["cafe"]],
+ ["Leite A2 integral","copo 250ml",160,8,12,9,["cafe"]],
+ ["Arroz branco","4 colheres",160,3,35,0.3,["almoco"]],
+ ["Arroz integral","4 colheres",150,3.5,31,1,["almoco"]],
+ ["Arroz carreteiro","4 colheres",220,8,32,7,["almoco"]],
+ ["Feijão","concha",110,7,18,1,["almoco"]],
+ ["Lentilha","concha",115,9,20,0.4,["almoco"]],
+ ["Grão-de-bico","concha",135,7,22,2.5,["almoco"]],
+ ["Macarrão","4 colheres",220,7,43,1,["almoco"]],
+ ["Macarrão alho e óleo (refeitório)","4 colheres",290,7,42,11,["almoco"]],
+ ["Macarrão ao sugo (refeitório)","4 colheres",240,8,44,5,["almoco"]],
+ ["Talharim alho e óleo (refeitório)","4 colheres",300,8,42,12,["almoco"]],
+ ["Molho bolonhesa (refeitório)","colher",80,5,4,5,["almoco"]],
+ ["Molho bechamel (refeitório)","colher",70,1.5,4,5.5,["almoco"]],
+ ["Batata cozida","100g",86,2,19,0.1,["almoco","jantar"]],
+ ["Batata frita/rústica","100g",160,2,25,6,["extra"]],
+ ["Purê de batata (refeitório)","porção 120g",150,3,22,6,["almoco"]],
+ ["Batata doce cozida","100g",86,1.6,20,0.1,["almoco","lanche"]],
+ ["Torta de batata doce (refeitório)","fatia",230,4,32,10,["almoco"]],
+ ["Aipim sauté (refeitório)","porção 100g",210,2,32,8,["almoco"]],
+ ["Mandioca cozida","100g",125,0.6,30,0.3,["almoco"]],
+ ["Pão francês","un",80,3,16,0.5,["cafe","lanche"]],
+ ["Pão de forma","fatia",70,2.5,13,1,["cafe","lanche"]],
+ ["Pão integral","fatia",65,3,11,1,["cafe","lanche"]],
+ ["Tapioca","un",110,0.5,26,0.2,["cafe","lanche"]],
+ ["Cuscuz de milho","porção 100g",110,2.5,23,0.5,["cafe"]],
+ ["Aveia","3 colheres (30g)",115,4,20,2.5,["cafe"]],
+ ["Granola","3 colheres (30g)",130,3,20,4.5,["cafe"]],
+ ["Pão de queijo","un",95,3,10,5,["extra"]],
+ ["Quinoa cozida","4 colheres",120,4.5,21,2,["almoco"]],
+ ["Risoto de frango","4 colheres (~300g)",390,20,48,13,["almoco"]],
+ ["Risoto de frango (100g)","100g",130,7,16,4.3,["almoco"]],
+ ["Pizza borda fina","fatia",270,11,33,10,["extra"]],
+ ["Banana","un",90,1,23,0.3,["cafe","lanche"]],
+ ["Maçã","un",70,0.3,19,0.3,["cafe","lanche"]],
+ ["Laranja","un",60,1,15,0.2,["cafe","lanche","almoco"]],
+ ["Mamão","fatia 150g",60,1,15,0.2,["cafe"]],
+ ["Melancia","fatia 200g",62,1,15,0.3,["lanche"]],
+ ["Uva","cacho 100g",68,0.7,17,0.2,["lanche"]],
+ ["Morango","xícara 120g",38,0.8,9,0.4,["lanche"]],
+ ["Abacaxi","fatia 120g",58,0.5,14,0.1,["lanche"]],
+ ["Manga","un 200g",120,1.6,30,0.4,["lanche"]],
+ ["Pera","un",85,0.5,22,0.2,["lanche"]],
+ ["Tangerina","un",45,0.7,11,0.2,["lanche"]],
+ ["Kiwi","un",45,0.8,11,0.4,["lanche"]],
+ ["Abacate","100g",96,1,6,9,["cafe","lanche"]],
+ ["Fruta do refeitório","porção",60,0.8,15,0.2,["almoco"]],
+ ["Salada (folhas)","prato",40,1.5,5,1.5,["almoco","jantar"]],
+ ["Legumes/jardineira","porção",90,3,14,2.5,["almoco","jantar"]],
+ ["Legumes verdes (refeitório)","porção",60,2,9,1.5,["almoco"]],
+ ["Legumes sauté (refeitório)","porção",85,2.5,12,3,["almoco"]],
+ ["Ratatouille (refeitório)","porção",90,2,11,4.5,["almoco"]],
+ ["Beterraba","porção",80,2,17,0.2,["almoco","jantar"]],
+ ["Seleta de legumes","porção",70,3,11,1.5,["almoco","jantar"]],
+ ["Brócolis cozido","porção 100g",35,3,5,0.4,["almoco","jantar"]],
+ ["Cenoura cozida","porção 100g",40,1,9,0.2,["almoco","jantar"]],
+ ["Abobrinha refogada","porção 100g",45,1.5,5,2,["almoco","jantar"]],
+ ["Repolho refogado","porção 100g",55,1.3,6,2.8,["jantar"]],
+ ["Tomate","un",22,1,5,0.2,["almoco","jantar"]],
+ ["Pepino","un",15,0.6,3,0.1,["almoco","jantar"]],
+ ["Creme de milho (refeitório)","porção 120g",160,4,20,7,["almoco"]],
+ ["Maionese","colher",110,0.3,1,12,["extra"]],
+ ["Farofa","colher",90,1,11,5,["almoco"]],
+ ["Requeijão","colher",60,1,1.5,5.5,["cafe","lanche"]],
+ ["Pasta de amendoim","colher 15g",90,3.5,3,7.5,["cafe","lanche"]],
+ ["Castanhas","punhado 30g",180,5,6,16,["lanche"]],
+ ["Azeite","colher de chá",40,0,0,4.5,["almoco","jantar"]],
+ ["Manteiga","colher de chá",35,0,0,4,["cafe"]],
+ ["Café preto","xícara",2,0.2,0,0,["cafe"]],
+ ["Café com leite","xícara",60,3,5,3,["cafe"]],
+ ["Suco de laranja","copo 200ml",90,1.4,21,0.2,["cafe","lanche"]],
+ ["Refrigerante zero","lata",0,0,0,0,["extra"]],
+ ["Cerveja","lata 350ml",150,1.5,12,0,["extra"]],
+ ["Gelatina zero","un",15,1,1,0,["almoco","jantar"]],
+ ["Mousse/pudim diet","un",90,3,12,3,["jantar"]],
+ ["Bolacha água e sal","un",25,0.5,3.5,1.2,["extra"]],
+ ["Chocolate","barra 25g",135,2,15,8,["extra"]],
+ ["Bolo simples","fatia",220,3,34,8,["extra"]],
+ ["Doce/pudim","porção",180,3,28,6,["extra"]],
 ];
 
 var SEED_DIETA=[
@@ -774,6 +849,8 @@ var MENU={
 };
 
 function findAlim(nome){for(var i=0;i<ALIM.length;i++){if(ALIM[i][0]===nome)return ALIM[i]}return null}
+function refsDe(nome){var a=findAlim(nome);return (a&&a.length>6&&a[6]&&a[6].length)?a[6]:['extra']}
+function refPadrao(nome){return refsDe(nome)[0]}
 function itensDe(rec){return (rec&&rec.itens)?rec.itens:[]}
 function achaItem(r,nome,cat){return r.itens.find(function(x){return x.n===nome&&(x.cat||'extra')===(cat||'extra')})}
 function keyDe(i){return i.n+'|'+(i.cat||'extra')}
@@ -894,6 +971,37 @@ function statusRefeicoes(r){
  h+='</div>';
  return h;
 }
+
+// ====== aderência por refeição (últimos 7 dias) ======
+function aderenciaRefeicoes(){
+ var arr=load(DIETA_KEY,[]);
+ var dias=[];
+ for(var d=6;d>=0;d--){
+  var dt=new Date(); dt.setDate(dt.getDate()-d);
+  var iso=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
+  var r=arr.find(function(x){return x.date===iso});
+  if(r&&r.itens&&r.itens.length)dias.push(r);
+ }
+ if(!dias.length)return '<p class="muted">Sem registros nos últimos 7 dias.</p>';
+ var cats=[['cafe','Café'],['almoco','Almoço'],['lanche','Lanche'],['jantar','Jantar']];
+ var h='';
+ cats.forEach(function(c){
+  var com=0, prot=0, kc=0;
+  dias.forEach(function(r){
+   var its=r.itens.filter(function(i){return (i.cat||'extra')===c[0]});
+   if(!its.length)return;
+   com++;
+   its.forEach(function(i){var a=findAlim(i.n);if(a){var q=+i.q||1;prot+=a[3]*q;kc+=a[2]*q}});
+  });
+  var pct=Math.round(com/dias.length*100);
+  var cor=pct>=85?'var(--ok)':(pct>=60?'var(--warn)':'var(--bad)');
+  h+='<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:13px"><b>'+c[1]+'</b><span class="tiny">'+com+'/'+dias.length+' dias · '+(com?Math.round(prot/com)+' g de proteína em média':'—')+'</span></div>'+
+     '<div class="bar2" style="margin-top:4px"><div class="fill" style="width:'+pct+'%;background:'+cor+'"></div></div></div>';
+ });
+ h+='<p class="tiny" style="margin-top:8px">Base: '+dias.length+' dias registrados nos últimos 7. A refeição com a barra mais curta é a que precisa de atenção.</p>';
+ return h;
+}
+
 function vDieta(){
  if(!dietaDia)dietaDia=todayISO();
  var r=getDia(dietaDia);
@@ -919,6 +1027,7 @@ function vDieta(){
 
  // --- status das refeições (concluídas x faltando)
  h+=statusRefeicoes(r);
+ h+='<div class="card"><h2>Acertividade por refeição</h2><p class="tiny" style="margin-bottom:10px">Quantos dos últimos 7 dias você registrou cada refeição.</p>'+aderenciaRefeicoes()+'</div>';
 
  // --- itens do dia por refeição
  h+='<div class="card"><h2>O que comi '+fmtDate(dietaDia)+'</h2>';
@@ -926,12 +1035,18 @@ function vDieta(){
  CATS.forEach(function(c){
   var its=r.itens.filter(function(i){var a=findAlim(i.n);return a&&((i.cat||'extra')===c[0])});
   if(!its.length)return;
-  h+='<h3>'+c[1]+'</h3>';
+  var kc=0,pt=0;
+  its.forEach(function(i){var a=findAlim(i.n);var q=+i.q||1;kc+=a[2]*q;pt+=a[3]*q});
+  h+='<div class="catHdr"><h3>'+c[1]+'</h3><span class="pill">'+Math.round(kc)+' kcal · '+Math.round(pt)+' g</span></div>';
   its.forEach(function(i){
    var a=findAlim(i.n);var q=+i.q||1;
-   h+='<div class="hist-item"><div class="x" style="flex:1"><b>'+esc(i.n)+'</b> <span class="tiny">'+Math.round(a[2]*q)+' kcal · '+Math.round(a[3]*q)+' g prot</span></div>'+
-      '<input type="text" inputmode="decimal" value="'+q+'" style="width:52px;padding:6px;text-align:center" onchange="setQtdQ('+JSON.stringify(keyDe(i)).replace(/"/g,'&quot;')+',this.value)">'+
-      '<button class="xbtn" style="flex:0 0 auto;padding:6px 8px;color:var(--bad)" onclick="delItemQ('+JSON.stringify(keyDe(i)).replace(/"/g,'&quot;')+')">🗑</button></div>';
+   var kk=JSON.stringify(keyDe(i)).replace(/"/g,'&quot;');
+   var mv=['cafe','almoco','lanche','jantar','extra'].filter(function(x){return x!==c[0]}).map(function(x){
+     return '<button class="pillb" style="font-size:10px;padding:3px 8px;margin:3px 4px 0 0" onclick="moverItemQ('+kk+',\''+x+'\')">→ '+CATNOME[x]+'</button>';
+   }).join('');
+   h+='<div class="hist-item"><div class="x" style="flex:1"><b>'+esc(i.n)+'</b> <span class="tiny">'+Math.round(a[2]*q)+' kcal · '+Math.round(a[3]*q)+' g prot</span><div>'+mv+'</div></div>'+
+      '<input type="text" inputmode="decimal" value="'+q+'" style="width:52px;padding:6px;text-align:center" onchange="setQtdQ('+kk+',this.value)">'+
+      '<button class="xbtn" style="flex:0 0 auto;padding:6px 8px;color:var(--bad)" onclick="delItemQ('+kk+')">🗑</button></div>';
   });
  });
  // itens sem categoria
@@ -994,29 +1109,51 @@ function vDieta(){
  }
  return h;
 }
+var CATNOME={cafe:'Café',almoco:'Almoço',lanche:'Lanche',jantar:'Jantar',extra:'Extra'};
+var CATICO={cafe:'🌅',almoco:'🍽️',lanche:'🍎',jantar:'🌙',extra:'➕'};
 function buscaHtml(){
  var q=(dietaBusca||'').toLowerCase().trim();
  var lista=ALIM.filter(function(a){return !q||a[0].toLowerCase().indexOf(q)>=0});
  if(!lista.length)return '<p class="muted">Nenhum alimento encontrado. Me peça no chat para cadastrar.</p>';
  var r=getDia(dietaDia);
- var out='';
- lista.slice(0,14).forEach(function(a){
-  var sel=r.itens.some(function(x){return x.n===a[0]});
-  out+='<button class="daybtn" style="cursor:pointer" onclick="addItemQ(\''+a[0].replace(/'/g,"\\'")+'\')"><div><div class="t">'+esc(a[0])+' <span class="tiny">'+esc(a[1])+'</span></div><div class="s">'+a[2]+' kcal · '+a[3]+' g proteína · '+a[4]+'g carb · '+a[5]+'g gord</div></div><span class="badge'+(sel?' done':'')+'">'+(sel?'✓':'+')+'</span></button>';
+ var out='<p class="tiny" style="margin-bottom:8px">Toque na refeição para lançar. A primeira é a sugerida para aquele alimento.</p>';
+ lista.slice(0,16).forEach(function(a){
+  var refs=refsDe(a[0]);
+  var botoes=refs.map(function(c){
+   var sel=r.itens.some(function(x){return x.n===a[0]&&(x.cat||'extra')===c});
+   return '<button class="pillb'+(sel?' on':'')+'" onclick="addItemRefr(\''+a[0].replace(/'/g,"\\'")+'\',\''+c+'\')">'+CATICO[c]+' '+CATNOME[c]+'</button>';
+  }).join('');
+  out+='<div class="alimRow"><div><div class="t">'+esc(a[0])+' <span class="tiny">'+esc(a[1])+'</span></div>'+
+       '<div class="s">'+a[2]+' kcal · '+a[3]+' g prot · '+a[4]+'g carb · '+a[5]+'g gord</div>'+
+       '<div style="margin-top:6px;display:flex;gap:5px;flex-wrap:wrap">'+botoes+'</div></div></div>';
  });
  return out;
 }
+function addItemRefr(nome,cat){
+ var r=getDia(dietaDia);delete r.manual;
+ var ex=achaItem(r,nome,cat);
+ if(ex)ex.q=(+ex.q||0)+1;else r.itens.push({n:nome,q:1,cat:cat});
+ salvarDia(r);render();toast(nome+' → '+CATNOME[cat]);
+}
 function renderBusca(){var el=document.getElementById('alimLista');if(el)el.innerHTML=buscaHtml()}
 function addItemQ(nome){
+ var cat=refPadrao(nome);
  var r=getDia(dietaDia);delete r.manual;
- var ex=achaItem(r,nome,'extra');
- if(ex)ex.q=(+ex.q||0)+1;else r.itens.push({n:nome,q:1,cat:'extra'});
- salvarDia(r);render();toast(nome+' adicionado');
+ var ex=achaItem(r,nome,cat);
+ if(ex)ex.q=(+ex.q||0)+1;else r.itens.push({n:nome,q:1,cat:cat});
+ salvarDia(r);render();toast(nome+' → '+CATNOME[cat]);
 }
 function setQtdQ(k,v){var r=getDia(dietaDia);var ex=itemPorKey(r,k);if(!ex)return;
  var q=parseFloat(String(v).replace(',','.'));if(!q||q<=0){r.itens=r.itens.filter(function(x){return keyDe(x)!==k})}else{ex.q=q}
  salvarDia(r);render()}
 function delItemQ(k){var r=getDia(dietaDia);r.itens=r.itens.filter(function(x){return keyDe(x)!==k});salvarDia(r);render()}
+function moverItemQ(k,cat){
+ var r=getDia(dietaDia);var it=itemPorKey(r,k);if(!it)return;
+ var n=it.n,q=+it.q||1;
+ r.itens=r.itens.filter(function(x){return keyDe(x)!==k});
+ var ex=achaItem(r,n,cat); if(ex)ex.q=(+ex.q||0)+q; else r.itens.push({n:n,q:q,cat:cat});
+ salvarDia(r);render();toast(n+' → '+CATNOME[cat]);
+}
 function setPeso(v){var r=getDia(dietaDia);r.peso=String(v).replace(',','.');salvarDia(r);render()}
 function setObsQ(v){var r=getDia(dietaDia);r.obs=v;salvarDia(r)}
 function marcarMenu(nome,q,cat,on){
@@ -1045,7 +1182,7 @@ function vCfg(){
  h+='<div class="btnrow"><button class="btn sec" data-refresh="1">🔄 Atualizar app (buscar versão nova)</button></div>';
  h+='<div class="btnrow"><button class="btn danger" data-wipe="1">Apagar histórico</button></div></div>';
  const _a=load(ARCH_KEY,[]);
- h+='<div class="card"><h2>Sobre</h2><p class="muted">Plano Push/Pull/Legs 3x/semana · ~45 min por sessão.<br>Versão 4.8 · 02/12/2026 · dieta recalculada: 1.687 kcal / 162 g de média, jantar leve.<br>'+( _a.length?('Treinos antigos preservados: '+_a.map(function(d){return esc(d.name)}).join(', ')+'.<br>'):'')+'Para mudanças estruturais, peça ao Side no Maestro.</p></div>';
+ h+='<div class="card"><h2>Sobre</h2><p class="muted">Plano Push/Pull/Legs 3x/semana · ~45 min por sessão.<br>Versão 5.0 · 02/12/2026 · 122 alimentos com refeição padrão, cardápio do refeitório completo e acertividade por refeição.<br>'+( _a.length?('Treinos antigos preservados: '+_a.map(function(d){return esc(d.name)}).join(', ')+'.<br>'):'')+'Para mudanças estruturais, peça ao Side no Maestro.</p></div>';
  return h;
 }
 function doExport(){const blob=new Blob([JSON.stringify({plan,log,arch:load(ARCH_KEY,[]),bp:load(BP_KEY,[]),dieta:load(DIETA_KEY,[]),exported:todayISO()},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='treino-backup-'+todayISO()+'.json';a.click()}
