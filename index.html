@@ -463,7 +463,9 @@ var SEED_BIO=[
  {date:'2026-11-27',peso:96.8,imc:31.2,gorduraPct:32.2,gorduraKg:31.2,muscularKg:61.6,muscularPct:63.6,visceral:13.7,aguaPct:47.6,ffm:65.6,tmb:1892,ossoKg:3.4,protKg:16.0,hora:'06:42',jejum:true},
  {date:'2026-11-28',peso:97.2,imc:31.4,gorduraPct:32.4,gorduraKg:31.5,muscularKg:61.6,muscularPct:63.3,visceral:13.9,aguaPct:47.3,ffm:65.7,tmb:1894,ossoKg:3.4,protKg:16.0,hora:'06:46',jejum:true},
  {date:'2026-11-29',peso:97.7,imc:31.5,gorduraPct:32.5,gorduraKg:31.8,muscularKg:61.8,muscularPct:63.3,visceral:14.0,aguaPct:47.4,ffm:65.9,tmb:1902,ossoKg:3.4,protKg:16.0,hora:'06:52',jejum:true},
- {date:'2026-11-30',peso:97.8,imc:31.6,gorduraPct:32.5,gorduraKg:31.8,muscularKg:61.9,muscularPct:63.3,visceral:13.9,aguaPct:47.5,ffm:66.0,tmb:1905,ossoKg:3.4,protKg:16.2,hora:'06:36',jejum:true}
+ {date:'2026-11-30',peso:97.8,imc:31.6,gorduraPct:32.5,gorduraKg:31.8,muscularKg:61.9,muscularPct:63.3,visceral:13.9,aguaPct:47.5,ffm:66.0,tmb:1905,ossoKg:3.4,protKg:16.2,hora:'06:36',jejum:true},
+ {date:'2026-12-01',peso:97.9,imc:31.6,gorduraPct:32.5,gorduraKg:31.8,muscularKg:62.0,muscularPct:63.3,visceral:14.0,aguaPct:47.4,ffm:65.9,tmb:1905,ossoKg:3.4,protKg:16.3,hora:'06:11',jejum:true},
+ {date:'2026-12-02',peso:97.2,imc:31.4,gorduraPct:32.2,gorduraKg:31.3,muscularKg:61.7,muscularPct:63.5,visceral:13.8,aguaPct:47.6,ffm:65.9,tmb:1898,ossoKg:3.4,protKg:16.1,hora:'06:36',jejum:true}
 ];
 function bioLista(){var a=load(BIO_KEY,null);return (a||[]).slice().sort(function(x,y){return x.date<y.date?-1:1})}
 function seedBio(){
@@ -1042,7 +1044,7 @@ function vCfg(){
  h+='<div class="btnrow"><button class="btn sec" data-refresh="1">🔄 Atualizar app (buscar versão nova)</button></div>';
  h+='<div class="btnrow"><button class="btn danger" data-wipe="1">Apagar histórico</button></div></div>';
  const _a=load(ARCH_KEY,[]);
- h+='<div class="card"><h2>Sobre</h2><p class="muted">Plano Push/Pull/Legs 3x/semana · ~45 min por sessão.<br>Versão 4.5 · 01/12/2026 · risoto de frango no banco de alimentos.<br>'+( _a.length?('Treinos antigos preservados: '+_a.map(function(d){return esc(d.name)}).join(', ')+'.<br>'):'')+'Para mudanças estruturais, peça ao Side no Maestro.</p></div>';
+ h+='<div class="card"><h2>Sobre</h2><p class="muted">Plano Push/Pull/Legs 3x/semana · ~45 min por sessão.<br>Versão 4.6 · 02/12/2026 · bioimpedância de 01 e 02/12.<br>'+( _a.length?('Treinos antigos preservados: '+_a.map(function(d){return esc(d.name)}).join(', ')+'.<br>'):'')+'Para mudanças estruturais, peça ao Side no Maestro.</p></div>';
  return h;
 }
 function doExport(){const blob=new Blob([JSON.stringify({plan,log,arch:load(ARCH_KEY,[]),bp:load(BP_KEY,[]),dieta:load(DIETA_KEY,[]),exported:todayISO()},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='treino-backup-'+todayISO()+'.json';a.click()}
