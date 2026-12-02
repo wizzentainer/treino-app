@@ -639,7 +639,7 @@ function vDash(){
 }
 
 // ===================== DIETA (v3.3 — banco de alimentos + checkboxes) =====================
-var META_KCAL=1700, META_PROT=130, META_CARB=150, META_GORD=55, BASE_PESO=98.2, BASE_DATA='2026-11-24';
+var META_KCAL=1750, META_PROT=160, META_CARB=150, META_GORD=60, BASE_PESO=98.2, BASE_DATA='2026-11-24';
 function numPeso(v){if(v===null||v===undefined||v==='')return NaN;var n=parseFloat(String(v).replace(',','.'));return isNaN(n)?NaN:n}
 function dietaLista(){var a=load(DIETA_KEY,[]);return a.slice().sort(function(x,y){return x.date>y.date?1:-1})}
 
