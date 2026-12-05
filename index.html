@@ -473,8 +473,7 @@ var SEED_BIO=[
  {date:'2026-11-30',peso:97.8,imc:31.6,gorduraPct:32.5,gorduraKg:31.8,muscularKg:61.9,muscularPct:63.3,visceral:13.9,aguaPct:47.5,ffm:66.0,tmb:1905,ossoKg:3.4,protKg:16.2,hora:'06:36',jejum:true},
  {date:'2026-12-01',peso:97.9,imc:31.6,gorduraPct:32.5,gorduraKg:31.8,muscularKg:62.0,muscularPct:63.3,visceral:14.0,aguaPct:47.4,ffm:65.9,tmb:1905,ossoKg:3.4,protKg:16.3,hora:'06:11',jejum:true},
  {date:'2026-12-02',peso:97.2,imc:31.4,gorduraPct:32.2,gorduraKg:31.3,muscularKg:61.7,muscularPct:63.5,visceral:13.8,aguaPct:47.6,ffm:65.9,tmb:1898,ossoKg:3.4,protKg:16.1,hora:'06:36',jejum:true},
- {date:'2026-12-03',peso:97.2,imc:31.4,gorduraPct:32.3,gorduraKg:31.4,muscularKg:61.7,muscularPct:63.5,visceral:13.8,aguaPct:47.6,ffm:65.8,tmb:1897,ossoKg:3.4,protKg:16.1,hora:'06:17',jejum:true},
- {date:'2026-12-04',peso:96.4,imc:31.1,gorduraPct:32.1,gorduraKg:30.9,muscularKg:61.4,muscularPct:63.7,visceral:13.7,aguaPct:47.6,ffm:65.5,tmb:1886,ossoKg:3.4,protKg:16.2,hora:'06:30',jejum:true}
+ {date:'2026-12-03',peso:97.2,imc:31.4,gorduraPct:32.3,gorduraKg:31.4,muscularKg:61.7,muscularPct:63.5,visceral:13.8,aguaPct:47.6,ffm:65.8,tmb:1897,ossoKg:3.4,protKg:16.1,hora:'06:17',jejum:true}
 ];
 function bioLista(){var a=load(BIO_KEY,null);return (a||[]).slice().sort(function(x,y){return x.date<y.date?-1:1})}
 function seedBio(){
@@ -723,7 +722,6 @@ var ALIM=[
  ["Quinoa cozida","4 colheres",120,4.5,21,2,["almoco"]],
  ["Risoto de frango","4 colheres (~300g)",390,20,48,13,["almoco"]],
  ["Risoto de frango (100g)","100g",130,7,16,4.3,["almoco"]],
- ["Pizza borda fina","fatia",270,11,33,10,["extra"]],
  ["Banana","un",90,1,23,0.3,["cafe","lanche"]],
  ["Maçã","un",70,0.3,19,0.3,["cafe","lanche"]],
  ["Laranja","un",60,1,15,0.2,["cafe","lanche","almoco"]],
@@ -770,9 +768,20 @@ var ALIM=[
  ["Chocolate","barra 25g",135,2,15,8,["extra"]],
  ["Bolo simples","fatia",220,3,34,8,["extra"]],
  ["Doce/pudim","porção",180,3,28,6,["extra"]],
+ // ================= FAST FOOD =================
+ ["Bauru com ovo","un",480,22,45,22,["lanche","jantar"]],
+ ["McChicken Duplo (McDonald's)","un",665,31,53,36,["jantar","extra"]],
+ ["McChicken (simples)","un",393,17,40,18,["extra"]],
+ ["McShake Ovomaltine (inteiro)","copo",562,8,106,10,["extra"]],
+ ["McShake Ovomaltine (meio copo)","½ copo",281,4,53,5,["extra"]],
+ ["Pizza borda fina","fatia",270,11,33,10,["extra"]],
+ ["Pastel frito","un",180,5,18,10,["extra"]],
+ ["Coxinha","un",230,8,22,12,["extra"]],
+ ["Hambúrguer artesanal","un",550,28,45,28,["extra"]],
 ];
 
 var SEED_DIETA=[
+ {date:"2026-12-04",peso:"96.4",obs:"dia fora do trilho: whey no almoço, bauru, McChicken duplo e meio McShake. Caloria fechou abaixo da meta, proteína em 85 g",itens:[{n:"Whey XPRO 30g (1 dose)",q:1,cat:"almoco"},{n:"Bauru com ovo",q:1,cat:"lanche"},{n:"Café com leite",q:1,cat:"lanche"},{n:"McChicken Duplo (McDonald's)",q:1,cat:"jantar"},{n:"McShake Ovomaltine (meio copo)",q:1,cat:"jantar"}]},
  {date:"2026-11-23",peso:"",obs:"café preto + bolachas; 6 sassamis empanados + batata frita no jantar",itens:[{n:"Bolacha água e sal",q:11,cat:"extra"},{n:"Sassami empanado",q:6,cat:"extra"},{n:"Batata frita/rústica",q:0.7,cat:"extra"},{n:"Café com leite",q:6,cat:"extra"}]},
  {date:"2026-11-24",peso:"98.2",obs:"aveia+2 bananas+2 ovos; sassami no refeitório; sem lanche; 2 pães+2 ovos+requeijão",itens:[{n:"Ovo cozido",q:2,cat:"cafe"},{n:"Aveia",q:1,cat:"cafe"},{n:"Banana",q:2,cat:"cafe"},{n:"Café com leite",q:1,cat:"cafe"},{n:"Sassami grelhado",q:1,cat:"almoco"},{n:"Arroz branco",q:1,cat:"almoco"},{n:"Feijão",q:1,cat:"almoco"},{n:"Salada (folhas)",q:1,cat:"almoco"},{n:"Pão francês",q:2,cat:"jantar"},{n:"Ovo frito (sem óleo)",q:2,cat:"jantar"},{n:"Requeijão",q:1,cat:"jantar"}]},
  {date:"2026-11-25",peso:"98.1",obs:"almoço com arroz+batata (2 carboidratos); lanche 2 pães+1 ovo; Meu Menu + arroz",itens:[{n:"Ovo cozido",q:1,cat:"cafe"},{n:"Aveia",q:1,cat:"cafe"},{n:"Banana",q:2,cat:"cafe"},{n:"Pão de forma",q:2,cat:"cafe"},{n:"Sassami grelhado",q:1,cat:"almoco"},{n:"Carne de porco magra",q:1,cat:"almoco"},{n:"Arroz branco",q:1,cat:"almoco"},{n:"Feijão",q:1,cat:"almoco"},{n:"Batata cozida",q:1,cat:"almoco"},{n:"Salada (folhas)",q:1,cat:"almoco"},{n:"Pão de forma",q:2,cat:"lanche"},{n:"Ovo frito (sem óleo)",q:1,cat:"lanche"},{n:"Banana",q:1,cat:"extra"},{n:"Ovo cozido",q:1,cat:"extra"},{n:"Meu Menu carne moída",q:1,cat:"jantar"},{n:"Arroz branco",q:1,cat:"jantar"}]},
@@ -1184,7 +1193,7 @@ function vCfg(){
  h+='<div class="btnrow"><button class="btn sec" data-refresh="1">🔄 Atualizar app (buscar versão nova)</button></div>';
  h+='<div class="btnrow"><button class="btn danger" data-wipe="1">Apagar histórico</button></div></div>';
  const _a=load(ARCH_KEY,[]);
- h+='<div class="card"><h2>Sobre</h2><p class="muted">Plano Push/Pull/Legs 3x/semana · ~45 min por sessão.<br>Versão 5.4 · 04/12/2026 · bioimpedância de 04/12 (96,4 kg) no histórico.<br>'+( _a.length?('Treinos antigos preservados: '+_a.map(function(d){return esc(d.name)}).join(', ')+'.<br>'):'')+'Para mudanças estruturais, peça ao Side no Maestro.</p></div>';
+ h+='<div class="card"><h2>Sobre</h2><p class="muted">Plano Push/Pull/Legs 3x/semana · ~45 min por sessão.<br>Versão 5.4 · 04/12/2026 · fast food no banco e dia 04/12 lançado.<br>'+( _a.length?('Treinos antigos preservados: '+_a.map(function(d){return esc(d.name)}).join(', ')+'.<br>'):'')+'Para mudanças estruturais, peça ao Side no Maestro.</p></div>';
  return h;
 }
 function doExport(){const blob=new Blob([JSON.stringify({plan,log,arch:load(ARCH_KEY,[]),bp:load(BP_KEY,[]),dieta:load(DIETA_KEY,[]),exported:todayISO()},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='treino-backup-'+todayISO()+'.json';a.click()}
