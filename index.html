@@ -780,9 +780,12 @@ var ALIM=[
  ["Pastel frito","un",180,5,18,10,["extra"]],
  ["Coxinha","un",230,8,22,12,["extra"]],
  ["Hambúrguer artesanal","un",550,28,45,28,["extra"]],
+ ["X-Burger gourmet duplo","un",865,60,31,55,["jantar","extra"]],
+ ["X-Burger gourmet simples","un",620,38,30,38,["jantar","extra"]],
 ];
 
 var SEED_DIETA=[
+ {date:"2026-12-05",peso:"96.6",obs:"sábado: jantar foi X-Burger gourmet duplo",itens:[{n:"X-Burger gourmet duplo",q:1,cat:"jantar"}]},
  {date:"2026-12-04",peso:"96.4",obs:"dia fora do trilho: whey no almoço, bauru, McChicken duplo e meio McShake. Caloria fechou abaixo da meta, proteína em 85 g",itens:[{n:"Whey XPRO 30g (1 dose)",q:1,cat:"almoco"},{n:"Bauru com ovo",q:1,cat:"lanche"},{n:"Café com leite",q:1,cat:"lanche"},{n:"McChicken Duplo (McDonald's)",q:1,cat:"jantar"},{n:"McShake Ovomaltine (meio copo)",q:1,cat:"jantar"}]},
  {date:"2026-11-23",peso:"",obs:"café preto + bolachas; 6 sassamis empanados + batata frita no jantar",itens:[{n:"Bolacha água e sal",q:11,cat:"extra"},{n:"Sassami empanado",q:6,cat:"extra"},{n:"Batata frita/rústica",q:0.7,cat:"extra"},{n:"Café com leite",q:6,cat:"extra"}]},
  {date:"2026-11-24",peso:"98.2",obs:"aveia+2 bananas+2 ovos; sassami no refeitório; sem lanche; 2 pães+2 ovos+requeijão",itens:[{n:"Ovo cozido",q:2,cat:"cafe"},{n:"Aveia",q:1,cat:"cafe"},{n:"Banana",q:2,cat:"cafe"},{n:"Café com leite",q:1,cat:"cafe"},{n:"Sassami grelhado",q:1,cat:"almoco"},{n:"Arroz branco",q:1,cat:"almoco"},{n:"Feijão",q:1,cat:"almoco"},{n:"Salada (folhas)",q:1,cat:"almoco"},{n:"Pão francês",q:2,cat:"jantar"},{n:"Ovo frito (sem óleo)",q:2,cat:"jantar"},{n:"Requeijão",q:1,cat:"jantar"}]},
@@ -1195,7 +1198,7 @@ function vCfg(){
  h+='<div class="btnrow"><button class="btn sec" data-refresh="1">🔄 Atualizar app (buscar versão nova)</button></div>';
  h+='<div class="btnrow"><button class="btn danger" data-wipe="1">Apagar histórico</button></div></div>';
  const _a=load(ARCH_KEY,[]);
- h+='<div class="card"><h2>Sobre</h2><p class="muted">Plano Push/Pull/Legs 3x/semana · ~45 min por sessão.<br>Versão 5.5 · 05/12/2026 · bioimpedância de 04 e 05/12.<br>'+( _a.length?('Treinos antigos preservados: '+_a.map(function(d){return esc(d.name)}).join(', ')+'.<br>'):'')+'Para mudanças estruturais, peça ao Side no Maestro.</p></div>';
+ h+='<div class="card"><h2>Sobre</h2><p class="muted">Plano Push/Pull/Legs 3x/semana · ~45 min por sessão.<br>Versão 5.6 · 06/12/2026 · X-Burger gourmet no banco e jantar de 05/12 lançado.<br>'+( _a.length?('Treinos antigos preservados: '+_a.map(function(d){return esc(d.name)}).join(', ')+'.<br>'):'')+'Para mudanças estruturais, peça ao Side no Maestro.</p></div>';
  return h;
 }
 function doExport(){const blob=new Blob([JSON.stringify({plan,log,arch:load(ARCH_KEY,[]),bp:load(BP_KEY,[]),dieta:load(DIETA_KEY,[]),exported:todayISO()},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='treino-backup-'+todayISO()+'.json';a.click()}
