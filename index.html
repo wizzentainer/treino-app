@@ -783,6 +783,18 @@ var ALIM=[
  ["Hambúrguer artesanal","un",550,28,45,28,["extra"]],
  ["X-Burger gourmet duplo","un",865,60,31,55,["jantar","extra"]],
  ["X-Burger gourmet simples","un",620,38,30,38,["jantar","extra"]],
+ // ================= CHURRASCO / FIM DE SEMANA =================
+ ["Costela assada","100g",380,25,0,30,["almoco","jantar"]],
+ ["Costela assada (porção 250g)","porção 250g",950,62,0,75,["almoco","jantar"]],
+ ["Picanha assada","100g",290,26,0,21,["almoco","jantar"]],
+ ["Fraldinha assada","100g",250,27,0,16,["almoco","jantar"]],
+ ["Linguiça assada","un",150,8,1,13,["almoco","extra"]],
+ ["Frango de churrasco (asa/coxa)","un",180,18,0,12,["almoco","jantar"]],
+ ["Queijo coalho na brasa","espeto",180,14,2,13,["extra"]],
+ ["Pão de alho","un",240,5,30,11,["extra"]],
+ ["Farofa (porção churrasco)","2 colheres",180,2,22,10,["almoco"]],
+ ["Vinagrete","porção",45,1,7,1.5,["almoco","jantar"]],
+ ["Maionese de churrasco","colher",110,0.3,1,12,["almoco","extra"]],
 ];
 
 var SEED_DIETA=[
@@ -828,10 +840,10 @@ seedDietaV3();
 
 // ---- Menu sugerido por dia da semana ----
 var MENU={
- 0:{n:'Domingo (descanso · casa)',r:[
-   ['cafe',['Ovo mexido',3],['Pão de forma',1],['Queijo branco',1]],
-   ['almoco',['Ovo cozido',1],['Sardinha (lata escorrida)',1],['Arroz branco',1],['Feijão',1],['Salada (folhas)',1]],
-   ['lanche',['Whey XPRO 30g (1 dose)',1],['Ovo cozido',1],['Maçã',1]],
+ 0:{n:'Domingo (futebol · churrasco)',r:[
+   ['cafe',['Whey XPRO 30g (1 dose)',1],['Banana',1]],
+   ['lanche',['Whey XPRO 30g (1 dose)',1],['Ovo cozido',2]],
+   ['almoco',['Costela assada',2],['Frango grelhado (peito)',1],['Salada (folhas)',1],['Vinagrete',1]],
    ['jantar',['Atum (lata em água)',1],['Ovo mexido',2],['Salada (folhas)',1]]]},
  1:{n:'Segunda (Push)',r:[
    ['cafe',['Aveia',1],['Banana',1],['Whey XPRO 30g (1 dose)',1]],
@@ -858,11 +870,11 @@ var MENU={
    ['almoco',['Alcatra grelhada (refeitório)',1],['Arroz branco',1],['Feijão',1],['Salada (folhas)',1],['Fruta do refeitório',1]],
    ['lanche',['Whey XPRO 30g (1 dose)',1],['Ovo cozido',1],['Banana',1],['Pão de forma',1]],
    ['jantar',['Frango grelhado (peito)',1],['Ovo cozido',2],['Salada (folhas)',1],['Arroz branco',1]]]},
- 6:{n:'Sábado (casa)',r:[
-   ['cafe',['Ovo mexido',3],['Pão de forma',1],['Queijo branco',1]],
-   ['almoco',['Frango grelhado (peito)',1],['Ovo cozido',1],['Arroz branco',1],['Feijão',1],['Salada (folhas)',1],['Beterraba',1]],
-   ['lanche',['Whey XPRO 30g (1 dose)',1],['Ovo cozido',1],['Banana',1]],
-   ['jantar',['Meu Menu carne moída',1],['Salada (folhas)',1]]]}
+ 6:{n:'Sábado (casa · margem p/ churrasco)',r:[
+   ['cafe',['Ovo mexido',2],['Pão de forma',1]],
+   ['almoco',['Frango grelhado (peito)',2],['Arroz branco',1],['Feijão',1],['Salada (folhas)',1],['Beterraba',1]],
+   ['lanche',['Whey XPRO 30g (1 dose)',1],['Maçã',1]],
+   ['jantar',['Meu Menu fricassê',1],['Salada (folhas)',1]]]}
 };
 
 function findAlim(nome){for(var i=0;i<ALIM.length;i++){if(ALIM[i][0]===nome)return ALIM[i]}return null}
@@ -1199,7 +1211,7 @@ function vCfg(){
  h+='<div class="btnrow"><button class="btn sec" data-refresh="1">🔄 Atualizar app (buscar versão nova)</button></div>';
  h+='<div class="btnrow"><button class="btn danger" data-wipe="1">Apagar histórico</button></div></div>';
  const _a=load(ARCH_KEY,[]);
- h+='<div class="card"><h2>Sobre</h2><p class="muted">Plano Push/Pull/Legs 3x/semana · ~45 min por sessão.<br>Versão 5.7 · 07/12/2026 · bioimpedância de 07/12.<br>'+( _a.length?('Treinos antigos preservados: '+_a.map(function(d){return esc(d.name)}).join(', ')+'.<br>'):'')+'Para mudanças estruturais, peça ao Side no Maestro.</p></div>';
+ h+='<div class="card"><h2>Sobre</h2><p class="muted">Plano Push/Pull/Legs 3x/semana · ~45 min por sessão.<br>Versão 5.8 · 07/12/2026 · itens de churrasco no banco (costela, picanha, farofa, pão de alho).<br>'+( _a.length?('Treinos antigos preservados: '+_a.map(function(d){return esc(d.name)}).join(', ')+'.<br>'):'')+'Para mudanças estruturais, peça ao Side no Maestro.</p></div>';
  return h;
 }
 function doExport(){const blob=new Blob([JSON.stringify({plan,log,arch:load(ARCH_KEY,[]),bp:load(BP_KEY,[]),dieta:load(DIETA_KEY,[]),exported:todayISO()},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='treino-backup-'+todayISO()+'.json';a.click()}
