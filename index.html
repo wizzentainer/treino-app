@@ -134,32 +134,32 @@ nav button .ic{font-size:17px}
 <button data-v="cfg"><span class="ic">⚙️</span>Ajustes</button>
 </nav>
 <script>
-const PLAN_KEY='treino_plan_v1',LOG_KEY='treino_log_v1',VER_KEY='treino_plan_ver',ARCH_KEY='treino_arch_v1',PLAN_VER='10';
+const PLAN_KEY='treino_plan_v1',LOG_KEY='treino_log_v1',VER_KEY='treino_plan_ver',ARCH_KEY='treino_arch_v1',PLAN_VER='11';
 const BP_KEY='treino_bp_v1',DIETA_KEY='treino_dieta_v1',BIO_KEY='treino_bio_v1';
 const DEFAULT_PLAN={
  days:[
  {id:'segP',name:'Segunda — Push',tag:'PUSH',warm:'5 min esteira/bike + mobilidade de ombro',finish:'Cardio opcional 20–30 min nos dias livres',ex:[
- {n:'Supino máquina (ou supino reto com halteres)',s:'4 × 8–10',d:'75–90s',o:'RIR 1–2: parar 1–2 reps antes da falha',img:'Machine_Bench_Press',img2:'Dumbbell_Bench_Press'},
- {n:'Supino inclinado máquina',s:'3 × 10–12',d:'75–90s',o:'RIR 1–2',img:'Incline_Dumbbell_Press'},
- {n:'Desenvolvimento máquina (ombro)',s:'3 × 10–12',d:'75–90s',o:'RIR 1–2',img:'Machine_Shoulder_Military_Press'},
- {n:'Elevação lateral com halteres',s:'3 × 12–15',d:'45–60s',o:'Pode chegar mais perto da falha · superset com tríceps na corda',img:'Side_Lateral_Raise'},
- {n:'Tríceps na polia (corda)',s:'3 × 12–15',d:'45–60s',o:'Superset com elevação lateral para ganhar tempo',img:'Triceps_Pushdown_-_Rope_Attachment'},
- {n:'Tríceps francês ou testa',s:'2 × 12–15',d:'45–60s',o:'Pode chegar mais perto da falha',img:'Dumbbell_One-Arm_Triceps_Extension'}]},
+ {n:'Supino máquina (ou supino reto com halteres)',s:'4 × 8',r:8,d:'75–90s',o:'RIR 2 na 1ª, RIR 1 na última',img:'Machine_Bench_Press',img2:'Dumbbell_Bench_Press'},
+ {n:'Supino inclinado máquina',s:'3 × 10',r:10,d:'75–90s',o:'RIR 1–2',img:'Incline_Dumbbell_Press'},
+ {n:'Desenvolvimento máquina (ombro)',s:'3 × 10',r:10,d:'75–90s',o:'RIR 1–2 · não trave o cotovelo',img:'Machine_Shoulder_Military_Press'},
+ {n:'Elevação lateral com halteres',s:'4 × 12',r:12,d:'45–60s',o:'RIR 0–1 · superset com tríceps na corda',img:'Side_Lateral_Raise'},
+ {n:'Tríceps na polia (corda)',s:'3 × 12',r:12,d:'45–60s',o:'RIR 0 · superset com elevação lateral',img:'Triceps_Pushdown_-_Rope_Attachment'},
+ {n:'Tríceps francês ou testa',s:'3 × 12',r:12,d:'45–60s',o:'RIR 0',img:'Dumbbell_One-Arm_Triceps_Extension'}]},
  {id:'quaP',name:'Quarta — Pull',tag:'PULL',warm:'5 min remo/bike + rotações de ombro',finish:'Cardio opcional 20–30 min nos dias livres',ex:[
- {n:'Puxada alta frente (pulley)',s:'4 × 8–10',d:'75–90s',o:'Puxe com as costas, não com o bíceps',img:'Wide-Grip_Lat_Pulldown'},
- {n:'Remada máquina (ou remada baixa)',s:'3 × 10–12',d:'75–90s',o:'Puxe com as costas, não com o bíceps',img:'Seated_Cable_Rows'},
- {n:'Remada unilateral com halter',s:'3 × 10–12',d:'75–90s',o:'Apoia a mão no banco, sem girar o tronco',img:'One-Arm_Dumbbell_Row'},
- {n:'Rosca direta (barra ou halteres)',s:'3 × 10–12',d:'45–60s',o:'Sem balançar o tronco',img:'Barbell_Curl'},
- {n:'Rosca martelo',s:'3 × 12',d:'45–60s',o:'Superset com encolhimento economiza minutos',img:'Alternate_Hammer_Curl'},
- {n:'Encolhimento (halteres ou máquina)',s:'3 × 12–15',d:'45–60s',o:'Superset com rosca martelo',img:'Dumbbell_Shrug'}]},
+ {n:'Puxada alta frente (pulley)',s:'4 × 8',r:8,d:'75–90s',o:'RIR 1 · puxe com as costas',img:'Wide-Grip_Lat_Pulldown'},
+ {n:'Remada máquina (ou remada baixa)',s:'4 × 10',r:10,d:'75–90s',o:'RIR 1 · escápulas para trás',img:'Seated_Cable_Rows'},
+ {n:'Remada unilateral com halter',s:'3 × 10',r:10,d:'75–90s',o:'RIR 1 · apoio no banco, sem girar',img:'One-Arm_Dumbbell_Row'},
+ {n:'Rosca direta (barra ou halteres)',s:'3 × 10',r:10,d:'60s',o:'RIR 0–1 · sem balançar',img:'Barbell_Curl'},
+ {n:'Rosca martelo',s:'3 × 12',r:12,d:'45–60s',o:'RIR 0 · superset com encolhimento',img:'Alternate_Hammer_Curl'},
+ {n:'Encolhimento (halteres ou máquina)',s:'3 × 15',r:15,d:'45–60s',o:'RIR 0 · 2 s de pausa no topo',img:'Dumbbell_Shrug'}]},
  {id:'sexL',name:'Sexta — Legs + Core',tag:'LEGS + CORE',warm:'5 min bike + mobilidade de quadril',finish:'Cardio opcional 20–30 min nos dias livres',ex:[
- {n:'Leg press',s:'4 × 10–12',d:'90s',o:'Carga desafiadora, sem virar aeróbico',img:'Leg_Press'},
- {n:'Agachamento (smith ou livre)',s:'3 × 10',d:'90s',o:'Se não se sentir firme com barra, use o leg press ou hack',img:'Smith_Machine_Squat'},
- {n:'Cadeira extensora',s:'3 × 12–15',d:'45–60s',o:'Superset com a flexora ajuda a fechar no tempo',img:'Leg_Extensions'},
- {n:'Mesa ou cadeira flexora',s:'3 × 12',d:'45–60s',o:'Superset com a extensora',img:'Lying_Leg_Curls'},
- {n:'Stiff com halteres (ou cadeira abdutora)',s:'3 × 12',d:'45–60s',o:'Sem arquear a lombar',img:'Stiff-Legged_Dumbbell_Deadlift'},
- {n:'Panturrilha em pé',s:'4 × 15–20',d:'45–60s',o:'Amplitude completa',img:'Standing_Calf_Raises'},
- {n:'Prancha (ou abdominal máquina)',s:'3 × até a falha técnica',d:'45–60s',o:'Core firme, sem arquear a lombar',img:'Plank'}]}
+ {n:'Leg press',s:'4 × 10',r:10,d:'90s',o:'RIR 1–2 · carga desafiadora',img:'Leg_Press'},
+ {n:'Agachamento (smith ou livre)',s:'3 × 8',r:8,d:'90s',o:'RIR 2 · profundidade que controla',img:'Smith_Machine_Squat'},
+ {n:'Cadeira extensora',s:'3 × 12',r:12,d:'60s',o:'RIR 0–1 · superset com flexora',img:'Leg_Extensions'},
+ {n:'Mesa ou cadeira flexora',s:'3 × 12',r:12,d:'60s',o:'RIR 0–1 · superset com extensora',img:'Lying_Leg_Curls'},
+ {n:'Stiff com halteres (ou cadeira abdutora)',s:'3 × 10',r:10,d:'60s',o:'RIR 2 · sem arquear a lombar',img:'Stiff-Legged_Dumbbell_Deadlift'},
+ {n:'Panturrilha em pé',s:'4 × 15',r:15,d:'45–60s',o:'RIR 0 · 2 s de pausa embaixo',img:'Standing_Calf_Raises'},
+ {n:'Prancha (ou abdominal máquina)',s:'3 × 45 s',r:45,d:'45–60s',o:'45 s por série · sem arquear a lombar',img:'Plank'},]}
  ]
 };
 let plan=load(PLAN_KEY,DEFAULT_PLAN),log=load(LOG_KEY,[]),view='dash',curDay=null,curDate=null;
