@@ -191,6 +191,31 @@ let plan=load(PLAN_KEY,DEFAULT_PLAN),log=load(LOG_KEY,[]),view='dash',curDay=nul
   }
  }catch(e){}
 })();
+// ====== reparo: garante a imagem mesmo no plano JA SALVO no aparelho ======
+// (o plano fica no localStorage; publicar o arquivo nao troca o plano do celular dele)
+var IMG_MAP={'Prancha frontal':'Plank','Prancha lateral (cada lado)':'Push_Up_to_Side_Plank',
+ 'Dead bug':'Dead_Bug','Elevacao de pernas deitado':'Flat_Bench_Lying_Leg_Raise',
+ 'Elevação de pernas deitado':'Flat_Bench_Lying_Leg_Raise','Ponte de gluteo':'Butt_Lift_Bridge',
+ 'Ponte de glúteo':'Butt_Lift_Bridge','Bicicleta abdominal (lenta)':'Air_Bike'};
+(function fixImgs(){
+ try{
+  var mudou=false;
+  (plan.days||[]).forEach(function(d){
+   (d.ex||[]).forEach(function(e){
+    var id=IMG_MAP[e.n];
+    if(id && e.img!==id){e.img=id;mudou=true}
+   });
+  });
+  (load(ARCH_KEY,[])||[]).forEach(function(d){
+   (d.ex||[]).forEach(function(e){
+    var id=IMG_MAP[e.n];
+    if(id && e.img!==id){e.img=id;mudou=true}
+   });
+  });
+  if(mudou)save(PLAN_KEY,plan);
+ }catch(e){}
+})();
+
 function allDays(){return plan.days.concat(load(ARCH_KEY,[]))}
 function findDay(id){return allDays().find(function(d){return d.id===id})}
 function load(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}}
@@ -1221,7 +1246,7 @@ function vCfg(){
  h+='<div class="btnrow"><button class="btn sec" data-refresh="1">🔄 Atualizar app (buscar versão nova)</button></div>';
  h+='<div class="btnrow"><button class="btn danger" data-wipe="1">Apagar histórico</button></div></div>';
  const _a=load(ARCH_KEY,[]);
- h+='<div class="card"><h2>Sobre</h2><p class="muted">Plano Push/Pull/Legs 3x/semana · ~45 min por sessão.<br>Versão 6.1 · 08/12/2026 · imagens nos exercícios de casa.<br>'+( _a.length?('Treinos antigos preservados: '+_a.map(function(d){return esc(d.name)}).join(', ')+'.<br>'):'')+'Para mudanças estruturais, peça ao Side no Maestro.</p></div>';
+ h+='<div class="card"><h2>Sobre</h2><p class="muted">Plano Push/Pull/Legs 3x/semana · ~45 min por sessão.<br>Versão 6.2 · 08/12/2026 · reparo automático das imagens no plano já salvo.<br>'+( _a.length?('Treinos antigos preservados: '+_a.map(function(d){return esc(d.name)}).join(', ')+'.<br>'):'')+'Para mudanças estruturais, peça ao Side no Maestro.</p></div>';
  return h;
 }
 function doExport(){const blob=new Blob([JSON.stringify({plan,log,arch:load(ARCH_KEY,[]),bp:load(BP_KEY,[]),dieta:load(DIETA_KEY,[]),exported:todayISO()},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='treino-backup-'+todayISO()+'.json';a.click()}
