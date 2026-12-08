@@ -160,12 +160,12 @@ const DEFAULT_PLAN={
  {n:'Stiff com halteres (ou cadeira abdutora)',s:'3 × 10',r:10,d:'60s',o:'RIR 2 · sem arquear a lombar',img:'Stiff-Legged_Dumbbell_Deadlift'},
  {n:'Panturrilha em pé',s:'4 × 15',r:15,d:'45–60s',o:'RIR 0 · 2 s de pausa embaixo',img:'Standing_Calf_Raises'},
  {n:'Prancha (ou abdominal máquina)',s:'3 × 45 s',r:45,d:'45–60s',o:'45 s por série · sem arquear a lombar',img:'Plank'},]}, {id:'casaC',name:'Em casa — Core + Bike',tag:'CORE + CARDIO',warm:'3 min de mobilidade: gato-camelo, ponte de quadril, círculos de quadril',finish:'Alongamento de 3 min: gato-camelo + flexão lateral',ex:[
- {n:'Prancha frontal',s:'4 × 30 s',r:30,d:'30s',o:'Corpo reto, glúteo contraído · se tremer, é o ponto certo'},
- {n:'Prancha lateral (cada lado)',s:'3 × 20 s',r:20,d:'20s',o:'Quadril alto, sem deixar cair · 20 s de cada lado'},
- {n:'Dead bug',s:'3 × 10',r:10,d:'30s',o:'Lombar colada no chão · braço e perna opostos, devagar'},
- {n:'Elevação de pernas deitado',s:'3 × 12',r:12,d:'30s',o:'Desce sem tocar o chão; se a lombar arquear, dobre os joelhos'},
- {n:'Ponte de glúteo',s:'3 × 15',r:15,d:'30s',o:'Sobe até alinhar quadril e joelho · aperta o glúteo 2 s no topo'},
- {n:'Bicicleta abdominal (lenta)',s:'3 × 20',r:20,d:'30s',o:'20 totais (10 por lado) · lento, rápido não vale'},
+ {n:'Prancha frontal',s:'4 × 30 s',r:30,d:'30s',o:'Corpo reto, glúteo contraído · se tremer, é o ponto certo',img:'Plank'},
+ {n:'Prancha lateral (cada lado)',s:'3 × 20 s',r:20,d:'20s',o:'Quadril alto, sem deixar cair · 20 s de cada lado',img:'Push_Up_to_Side_Plank'},
+ {n:'Dead bug',s:'3 × 10',r:10,d:'30s',o:'Lombar colada no chão · braço e perna opostos, devagar',img:'Dead_Bug'},
+ {n:'Elevação de pernas deitado',s:'3 × 12',r:12,d:'30s',o:'Desce sem tocar o chão; se a lombar arquear, dobre os joelhos',img:'Flat_Bench_Lying_Leg_Raise'},
+ {n:'Ponte de glúteo',s:'3 × 15',r:15,d:'30s',o:'Sobe até alinhar quadril e joelho · aperta o glúteo 2 s no topo',img:'Butt_Lift_Bridge'},
+ {n:'Bicicleta abdominal (lenta)',s:'3 × 20',r:20,d:'30s',o:'20 totais (10 por lado) · lento, rápido não vale',img:'Air_Bike'},
  {n:'Bike ergométrica — aquecimento',s:'1 × 5 min',r:5,d:'—',o:'Ritmo leve, só para soltar as pernas'},
  {n:'Bike ergométrica — principal',s:'1 × 25 min',r:25,d:'—',o:'FC 115–130: fôlego de frase curta, não de conversa'},
  {n:'Bike ergométrica — final forte',s:'1 × 3 min',r:3,d:'—',o:'Sobe a resistência: deve ficar difícil manter os 3 min'}]}
@@ -1221,7 +1221,7 @@ function vCfg(){
  h+='<div class="btnrow"><button class="btn sec" data-refresh="1">🔄 Atualizar app (buscar versão nova)</button></div>';
  h+='<div class="btnrow"><button class="btn danger" data-wipe="1">Apagar histórico</button></div></div>';
  const _a=load(ARCH_KEY,[]);
- h+='<div class="card"><h2>Sobre</h2><p class="muted">Plano Push/Pull/Legs 3x/semana · ~45 min por sessão.<br>Versão 6.0 · 08/12/2026 · treino "Em casa — Core + Bike" para os dias sem academia.<br>'+( _a.length?('Treinos antigos preservados: '+_a.map(function(d){return esc(d.name)}).join(', ')+'.<br>'):'')+'Para mudanças estruturais, peça ao Side no Maestro.</p></div>';
+ h+='<div class="card"><h2>Sobre</h2><p class="muted">Plano Push/Pull/Legs 3x/semana · ~45 min por sessão.<br>Versão 6.1 · 08/12/2026 · imagens nos exercícios de casa.<br>'+( _a.length?('Treinos antigos preservados: '+_a.map(function(d){return esc(d.name)}).join(', ')+'.<br>'):'')+'Para mudanças estruturais, peça ao Side no Maestro.</p></div>';
  return h;
 }
 function doExport(){const blob=new Blob([JSON.stringify({plan,log,arch:load(ARCH_KEY,[]),bp:load(BP_KEY,[]),dieta:load(DIETA_KEY,[]),exported:todayISO()},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='treino-backup-'+todayISO()+'.json';a.click()}
