@@ -596,9 +596,14 @@ function vDash(){
 
  // ---- bloco 1: peso e composição
  if(ult){
-  var dPeso=(ult.peso-pri.peso), dGord=(ult.gorduraKg-pri.gorduraKg), dMusc=(ult.muscularKg-pri.muscularKg);
+  // compara com a BASE oficial (24/11), nao com a 1a leitura
+  var baseIdx=-1;
+  for(var bi=0;bi<bio.length;bi++){if(bio[bi].date===BASE_DATA){baseIdx=bi;break}}
+  var base=bio[baseIdx>=0?baseIdx:0];
+  var dPeso=(ult.peso-base.peso), dGord=(ult.gorduraKg-base.gorduraKg), dMusc=(ult.muscularKg-base.muscularKg);
   var corPeso=dPeso<0?'var(--ok)':'var(--warn)';
   h+='<div class="card"><h3>Peso e composição</h3>';
+  h+='<p class="tiny" style="margin:-4px 0 8px">Comparado com a base de '+fmtDate(BASE_DATA)+' ('+base.peso+' kg)</p>';
   h+='<div class="kpi"><div class="k"><div class="v" style="color:'+corPeso+'">'+ult.peso+'</div><div class="l">peso kg '+(dPeso<=0?'▼':'▲')+Math.abs(dPeso).toFixed(1)+'</div></div>'+
      '<div class="k"><div class="v" style="color:'+(dGord<0?'var(--ok)':'var(--bad)')+'">'+ult.gorduraKg+'</div><div class="l">gordura kg '+(dGord<=0?'▼':'▲')+Math.abs(dGord).toFixed(1)+'</div></div>'+
      '<div class="k"><div class="v" style="color:'+(dMusc>=0?'var(--ok)':'var(--warn)')+'">'+ult.muscularKg+'</div><div class="l">músculo '+(dMusc>=0?'▲':'▼')+Math.abs(dMusc).toFixed(1)+'</div></div></div>';
@@ -1270,7 +1275,7 @@ function vCfg(){
  h+='<div class="btnrow"><button class="btn sec" data-refresh="1">🔄 Atualizar app (buscar versão nova)</button></div>';
  h+='<div class="btnrow"><button class="btn danger" data-wipe="1">Apagar histórico</button></div></div>';
  const _a=load(ARCH_KEY,[]);
- h+='<div class="card"><h2>Sobre</h2><p class="muted">Plano Push/Pull/Legs 3x/semana · ~45 min por sessão.<br>Versão 6.3 · 08/12/2026 · 08/12 no histórico, tabela dos últimos 10 dias no Painel.<br>'+( _a.length?('Treinos antigos preservados: '+_a.map(function(d){return esc(d.name)}).join(', ')+'.<br>'):'')+'Para mudanças estruturais, peça ao Side no Maestro.</p></div>';
+ h+='<div class="card"><h2>Sobre</h2><p class="muted">Plano Push/Pull/Legs 3x/semana · ~45 min por sessão.<br>Versão 6.4 · 08/12/2026 · Painel compara com a base de 24/11 (explicitado).<br>'+( _a.length?('Treinos antigos preservados: '+_a.map(function(d){return esc(d.name)}).join(', ')+'.<br>'):'')+'Para mudanças estruturais, peça ao Side no Maestro.</p></div>';
  return h;
 }
 function doExport(){const blob=new Blob([JSON.stringify({plan,log,arch:load(ARCH_KEY,[]),bp:load(BP_KEY,[]),dieta:load(DIETA_KEY,[]),exported:todayISO()},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='treino-backup-'+todayISO()+'.json';a.click()}
