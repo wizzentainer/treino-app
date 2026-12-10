@@ -867,6 +867,19 @@ var ALIM=[
  ["Maionese de churrasco","colher",110,0.3,1,12,["almoco","extra"]],
 ];
 
+var SEED_LOG=[
+ {seedid:"09-12-pull",date:"2026-12-09",dayId:"quaP",dayName:"Quarta — Pull",exNames:["Puxada alta frente (pulley)","Remada máquina (ou remada baixa)","Remada unilateral com halter","Rosca direta (barra ou halteres)","Rosca martelo","Encolhimento (halteres ou máquina)"],sets:[{done:true},{done:true},{done:true},{done:true},{done:true},{done:true}],obs:"48:45 no relógio · 305 kcal ativas / 403 total · FC média 110 (máx 146) · esforço 6/10. Z1 33:35 · Z2 9:38 · Z3 5:29 — 6,26 kcal/min, 2º melhor de força. Bloco final sem meta mais denso (8,15 kcal/min)."}];
+function semearLog(){
+ var tem=load(LOG_KEY,[]);
+ var novos=0;
+ SEED_LOG.forEach(function(sd){
+  if(tem.some(function(l){return l.date===sd.date&&l.dayId===sd.dayId}))return;
+  var r=JSON.parse(JSON.stringify(sd));delete r.seedid;
+  tem.push(r);novos++;
+ });
+ if(novos){tem.sort(function(a,b){return a.date<b.date?-1:1});save(LOG_KEY,tem);log=tem;}
+}
+semearLog();
 var SEED_DIETA=[
  {date:"2026-12-09",peso:"98.4",obs:"força 48:45, 305 kcal. Dia fechou em 1.969 kcal/153 g — 219 acima da meta, gordura em 72,8 g (5 ovos cozidos + carne de panela). Pasta de amendoim Guimarães 15 g no lanche",itens:[{n:"Aveia",q:1,cat:"cafe"},{n:"Banana",q:1,cat:"cafe"},{n:"Ovo cozido",q:2,cat:"cafe"},{n:"Carne de panela (refeitório)",q:1,cat:"almoco"},{n:"Arroz branco",q:1,cat:"almoco"},{n:"Feijão",q:1,cat:"almoco"},{n:"Legumes sauté (refeitório)",q:1,cat:"almoco"},{n:"Whey XPRO 30g (1 dose)",q:1,cat:"lanche"},{n:"Banana",q:1,cat:"lanche"},{n:"Pasta de amendoim Guimarães 15g",q:1,cat:"lanche"},{n:"Meu Menu fricassê",q:1,cat:"jantar"},{n:"Salada (folhas)",q:1,cat:"jantar"},{n:"Ovo cozido",q:3,cat:"jantar"},{n:"Gelatina zero",q:1,cat:"jantar"}]},
  {date:"2026-12-07",peso:"99.4",obs:"treino Push iniciado, parou após 3 exercícios (42 min). Jantar: salada, atum e 4 ovos",itens:[{n:"Salada (folhas)",q:1,cat:"jantar"},{n:"Atum (lata em água)",q:1,cat:"jantar"},{n:"Ovo mexido",q:4,cat:"jantar"}]},
@@ -1313,7 +1326,7 @@ function vCfg(){
  h+='<div class="btnrow"><button class="btn sec" data-refresh="1">🔄 Atualizar app (buscar versão nova)</button></div>';
  h+='<div class="btnrow"><button class="btn danger" data-wipe="1">Apagar histórico</button></div></div>';
  const _a=load(ARCH_KEY,[]);
- h+='<div class="card"><h2>Sobre</h2><p class="muted">Plano Push/Pull/Legs 3x/semana · ~45 min por sessão.<br>Versão 6.9 · 09/12/2026 · jantar de 09/12 corrigido (3 ovos cozidos).<br>'+( _a.length?('Treinos antigos preservados: '+_a.map(function(d){return esc(d.name)}).join(', ')+'.<br>'):'')+'Para mudanças estruturais, peça ao Side no Maestro.</p></div>';
+ h+='<div class="card"><h2>Sobre</h2><p class="muted">Plano Push/Pull/Legs 3x/semana · ~45 min por sessão.<br>Versão 7.0 · 09/12/2026 · Pull de 09/12 no histórico.<br>'+( _a.length?('Treinos antigos preservados: '+_a.map(function(d){return esc(d.name)}).join(', ')+'.<br>'):'')+'Para mudanças estruturais, peça ao Side no Maestro.</p></div>';
  return h;
 }
 function doExport(){const blob=new Blob([JSON.stringify({plan,log,arch:load(ARCH_KEY,[]),bp:load(BP_KEY,[]),dieta:load(DIETA_KEY,[]),exported:todayISO()},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='treino-backup-'+todayISO()+'.json';a.click()}
