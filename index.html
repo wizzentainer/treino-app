@@ -501,6 +501,7 @@ function delBP(id){
 }
 
 // ===================== BIOIMPEDÂNCIA =====================
+var BIO_SEED_VER=4;
 var SEED_BIO=[
  {date:'2026-11-23',peso:98.1,imc:31.7,gorduraPct:32.5,gorduraKg:31.9,muscularKg:62.1,muscularPct:63.3,visceral:14,aguaPct:47.4,ffm:66.2,tmb:1910,ossoKg:3.4,protKg:16.2,hora:'19:45',jejum:false},
  {date:'2026-11-24',peso:98.2,imc:31.7,gorduraPct:32.6,gorduraKg:32.0,muscularKg:62.1,muscularPct:63.2,visceral:14,aguaPct:47.4,ffm:66.2,tmb:1910,ossoKg:3.4,protKg:16.2,hora:'06:14',jejum:true},
@@ -517,20 +518,27 @@ var SEED_BIO=[
  {date:'2026-12-05',peso:96.6,imc:31.2,gorduraPct:32.1,gorduraKg:31.0,muscularKg:61.4,muscularPct:63.6,visceral:13.7,aguaPct:47.6,ffm:65.6,tmb:1888,ossoKg:3.4,protKg:16.1,hora:'07:24',jejum:true},
  {date:'2026-12-07',peso:99.4,imc:32.1,gorduraPct:33.0,gorduraKg:32.8,muscularKg:62.5,muscularPct:62.9,visceral:14.3,aguaPct:47.2,ffm:66.6,tmb:1925,ossoKg:3.5,protKg:16.3,hora:'06:33',jejum:true},
  {date:'2026-12-08',peso:98.4,imc:31.8,gorduraPct:32.7,gorduraKg:32.2,muscularKg:62.1,muscularPct:63.1,visceral:14.1,aguaPct:47.4,ffm:66.2,tmb:1912,ossoKg:3.4,protKg:16.2,hora:'06:13',jejum:true},
- {date:'2026-12-09',peso:98.4,imc:31.8,gorduraPct:32.7,gorduraKg:32.2,muscularKg:62.1,muscularPct:63.1,visceral:14.1,aguaPct:47.4,ffm:66.2,tmb:1912,ossoKg:3.4,protKg:16.2,hora:'06:35',jejum:true}
+ {date:'2026-12-09',peso:98.4,imc:31.8,gorduraPct:32.7,gorduraKg:32.2,muscularKg:62.1,muscularPct:63.1,visceral:14.1,aguaPct:47.4,ffm:66.2,tmb:1912,ossoKg:3.4,protKg:16.2,hora:'06:35',jejum:true},
+ {date:'2026-12-10',peso:98.4,imc:31.8,gorduraPct:32.7,gorduraKg:32.2,muscularKg:62.1,muscularPct:63.1,visceral:14.1,aguaPct:47.3,ffm:66.2,tmb:1912,ossoKg:3.4,protKg:16.2,hora:'06:03',jejum:true}
 ];
 function bioLista(){var a=load(BIO_KEY,null);return (a||[]).slice().sort(function(x,y){return x.date<y.date?-1:1})}
 function seedBio(){
  try{
   var cur=load(BIO_KEY,null);
-  if(!cur||!cur.length){save(BIO_KEY,JSON.parse(JSON.stringify(SEED_BIO)));return}
-  // adiciona leituras do seed que ainda não existem na data (nunca sobrescreve o que ele editou)
+  if(!cur||!cur.length){save(BIO_KEY,JSON.parse(JSON.stringify(SEED_BIO)));localStorage.setItem('bio_seed_ver',String(BIO_SEED_VER));return}
+  // Mescla o seed: acrescenta datas novas e, quando eu subo BIO_SEED_VER, corrige as
+  // datas que EU lancei (o seed é a fonte certa delas). Leituras de outras datas que ele
+  // tenha criado no aparelho ficam intactas. Nunca apaga o array inteiro.
+  var verSalva=parseInt(localStorage.getItem('bio_seed_ver')||'0',10);
+  var corrige=(verSalva<BIO_SEED_VER);   // só depois que eu mudo a versão
   var mudou=false;
   SEED_BIO.forEach(function(sd){
    var pos=cur.findIndex(function(x){return x.date===sd.date});
    if(pos<0){cur.push(JSON.parse(JSON.stringify(sd)));mudou=true}
+   else if(corrige){cur[pos]=JSON.parse(JSON.stringify(sd));mudou=true}
   });
   if(mudou){cur.sort(function(a,b){return a.date<b.date?-1:1});save(BIO_KEY,cur)}
+  if(verSalva<BIO_SEED_VER)localStorage.setItem('bio_seed_ver',String(BIO_SEED_VER));
  }catch(e){}
 }
 seedBio();
@@ -1326,7 +1334,7 @@ function vCfg(){
  h+='<div class="btnrow"><button class="btn sec" data-refresh="1">🔄 Atualizar app (buscar versão nova)</button></div>';
  h+='<div class="btnrow"><button class="btn danger" data-wipe="1">Apagar histórico</button></div></div>';
  const _a=load(ARCH_KEY,[]);
- h+='<div class="card"><h2>Sobre</h2><p class="muted">Plano Push/Pull/Legs 3x/semana · ~45 min por sessão.<br>Versão 7.0 · 09/12/2026 · Pull de 09/12 no histórico.<br>'+( _a.length?('Treinos antigos preservados: '+_a.map(function(d){return esc(d.name)}).join(', ')+'.<br>'):'')+'Para mudanças estruturais, peça ao Side no Maestro.</p></div>';
+ h+='<div class="card"><h2>Sobre</h2><p class="muted">Plano Push/Pull/Legs 3x/semana · ~45 min por sessão.<br>Versão 7.1 · 10/12/2026 · leitura de 10/12 no app (98,4 kg).<br>'+( _a.length?('Treinos antigos preservados: '+_a.map(function(d){return esc(d.name)}).join(', ')+'.<br>'):'')+'Para mudanças estruturais, peça ao Side no Maestro.</p></div>';
  return h;
 }
 function doExport(){const blob=new Blob([JSON.stringify({plan,log,arch:load(ARCH_KEY,[]),bp:load(BP_KEY,[]),dieta:load(DIETA_KEY,[]),exported:todayISO()},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='treino-backup-'+todayISO()+'.json';a.click()}
