@@ -139,41 +139,30 @@ nav button .ic{font-size:17px}
 <button data-v="cfg"><span class="ic">⚙️</span>Ajustes</button>
 </nav>
 <script>
-const PLAN_KEY='treino_plan_v1',LOG_KEY='treino_log_v1',VER_KEY='treino_plan_ver',ARCH_KEY='treino_arch_v1',PLAN_VER='12';
+const PLAN_KEY='treino_plan_v1',LOG_KEY='treino_log_v1',VER_KEY='treino_plan_ver',ARCH_KEY='treino_arch_v1',PLAN_VER='13';
 const BP_KEY='treino_bp_v1',DIETA_KEY='treino_dieta_v1',BIO_KEY='treino_bio_v1';
 const DEFAULT_PLAN={
  days:[
- {id:'segP',name:'Segunda — Push',tag:'PUSH',warm:'5 min esteira/bike + mobilidade de ombro',finish:'Cardio opcional 20–30 min nos dias livres',ex:[
- {n:'Supino máquina (ou supino reto com halteres)',s:'4 × 8',r:8,d:'75–90s',o:'RIR 2 na 1ª, RIR 1 na última',img:'Machine_Bench_Press',img2:'Dumbbell_Bench_Press'},
- {n:'Supino inclinado máquina',s:'3 × 10',r:10,d:'75–90s',o:'RIR 1–2',img:'Incline_Dumbbell_Press'},
- {n:'Desenvolvimento máquina (ombro)',s:'3 × 10',r:10,d:'75–90s',o:'RIR 1–2 · não trave o cotovelo',img:'Machine_Shoulder_Military_Press'},
- {n:'Elevação lateral com halteres',s:'4 × 12',r:12,d:'45–60s',o:'RIR 0–1 · superset com tríceps na corda',img:'Side_Lateral_Raise'},
- {n:'Tríceps na polia (corda)',s:'3 × 12',r:12,d:'45–60s',o:'RIR 0 · superset com elevação lateral',img:'Triceps_Pushdown_-_Rope_Attachment'},
- {n:'Tríceps francês ou testa',s:'3 × 12',r:12,d:'45–60s',o:'RIR 0',img:'Dumbbell_One-Arm_Triceps_Extension'}]},
- {id:'quaP',name:'Quarta — Pull',tag:'PULL',warm:'5 min remo/bike + rotações de ombro',finish:'Cardio opcional 20–30 min nos dias livres',ex:[
- {n:'Puxada alta frente (pulley)',s:'4 × 8',r:8,d:'75–90s',o:'RIR 1 · puxe com as costas',img:'Wide-Grip_Lat_Pulldown'},
- {n:'Remada máquina (ou remada baixa)',s:'4 × 10',r:10,d:'75–90s',o:'RIR 1 · escápulas para trás',img:'Seated_Cable_Rows'},
- {n:'Remada unilateral com halter',s:'3 × 10',r:10,d:'75–90s',o:'RIR 1 · apoio no banco, sem girar',img:'One-Arm_Dumbbell_Row'},
- {n:'Rosca direta (barra ou halteres)',s:'3 × 10',r:10,d:'60s',o:'RIR 0–1 · sem balançar',img:'Barbell_Curl'},
- {n:'Rosca martelo',s:'3 × 12',r:12,d:'45–60s',o:'RIR 0 · superset com encolhimento',img:'Alternate_Hammer_Curl'},
- {n:'Encolhimento (halteres ou máquina)',s:'3 × 15',r:15,d:'45–60s',o:'RIR 0 · 2 s de pausa no topo',img:'Dumbbell_Shrug'}]},
- {id:'sexL',name:'Sexta — Legs + Core',tag:'LEGS + CORE',warm:'5 min bike + mobilidade de quadril',finish:'Cardio opcional 20–30 min nos dias livres',ex:[
- {n:'Leg press',s:'4 × 10',r:10,d:'90s',o:'RIR 1–2 · carga desafiadora',img:'Leg_Press'},
- {n:'Agachamento (smith ou livre)',s:'3 × 8',r:8,d:'90s',o:'RIR 2 · profundidade que controla',img:'Smith_Machine_Squat'},
- {n:'Cadeira extensora',s:'3 × 12',r:12,d:'60s',o:'RIR 0–1 · superset com flexora',img:'Leg_Extensions'},
- {n:'Mesa ou cadeira flexora',s:'3 × 12',r:12,d:'60s',o:'RIR 0–1 · superset com extensora',img:'Lying_Leg_Curls'},
- {n:'Stiff com halteres (ou cadeira abdutora)',s:'3 × 10',r:10,d:'60s',o:'RIR 2 · sem arquear a lombar',img:'Stiff-Legged_Dumbbell_Deadlift'},
- {n:'Panturrilha em pé',s:'4 × 15',r:15,d:'45–60s',o:'RIR 0 · 2 s de pausa embaixo',img:'Standing_Calf_Raises'},
- {n:'Prancha (ou abdominal máquina)',s:'3 × 45 s',r:45,d:'45–60s',o:'45 s por série · sem arquear a lombar',img:'Plank'},]}, {id:'casaC',name:'Em casa — Core + Bike',tag:'CORE + CARDIO',warm:'3 min de mobilidade: gato-camelo, ponte de quadril, círculos de quadril',finish:'Alongamento de 3 min: gato-camelo + flexão lateral',ex:[
- {n:'Prancha frontal',s:'4 × 30 s',r:30,d:'30s',o:'Corpo reto, glúteo contraído · se tremer, é o ponto certo',img:'Plank'},
- {n:'Prancha lateral (cada lado)',s:'3 × 20 s',r:20,d:'20s',o:'Quadril alto, sem deixar cair · 20 s de cada lado',img:'Push_Up_to_Side_Plank'},
- {n:'Dead bug',s:'3 × 10',r:10,d:'30s',o:'Lombar colada no chão · braço e perna opostos, devagar',img:'Dead_Bug'},
- {n:'Elevação de pernas deitado',s:'3 × 12',r:12,d:'30s',o:'Desce sem tocar o chão; se a lombar arquear, dobre os joelhos',img:'Flat_Bench_Lying_Leg_Raise'},
- {n:'Ponte de glúteo',s:'3 × 15',r:15,d:'30s',o:'Sobe até alinhar quadril e joelho · aperta o glúteo 2 s no topo',img:'Butt_Lift_Bridge'},
- {n:'Bicicleta abdominal (lenta)',s:'3 × 20',r:20,d:'30s',o:'20 totais (10 por lado) · lento, rápido não vale',img:'Air_Bike'},
- {n:'Bike ergométrica — aquecimento',s:'1 × 5 min',r:5,d:'—',o:'Ritmo leve, só para soltar as pernas'},
- {n:'Bike ergométrica — principal',s:'1 × 25 min',r:25,d:'—',o:'FC 115–130: fôlego de frase curta, não de conversa'},
- {n:'Bike ergométrica — final forte',s:'1 × 3 min',r:3,d:'—',o:'Sobe a resistência: deve ficar difícil manter os 3 min'}]}
+ {id:'segP',name:'PUSH A — PEITO',tag:'PUSH',warm:'5 min esteira/bike + mobilidade de ombro (rotação externa, 2×15)',finish:'Cardio obrigatório: 20 min (esteira inclinada ou bike) — ritmo de conversa curta',ex:[
+ {n:'Supino reto máquina (ou halteres)',s:'4 × 8',r:8,d:'75–90s',o:'RIR 2 na 1ª, RIR 1 na última',img:'Machine_Bench_Press',img2:'Dumbbell_Bench_Press'}, {n:'Supino inclinado com halteres',s:'3 × 10',r:10,d:'75–90s',o:'RIR 1–2 · banco a 30°',img:'Incline_Dumbbell_Press'}, {n:'Crucifixo na máquina (voador)',s:'3 × 12',r:12,d:'60s',o:'RIR 0–1 · alonga e aperta',img:'Butterfly'}, {n:'Desenvolvimento máquina (ombro)',s:'3 × 10',r:10,d:'75–90s',o:'RIR 1–2 · não trave o cotovelo',img:'Machine_Shoulder_Military_Press'}, {n:'Elevação lateral com halteres',s:'3 × 12',r:12,d:'45–60s',o:'RIR 0–1 · cotovelo macio',img:'Side_Lateral_Raise'}, {n:'Tríceps na corda',s:'3 × 12',r:12,d:'45–60s',o:'RIR 0 · cotovelos colados',img:'Triceps_Pushdown_-_Rope_Attachment'},]},
+ {id:'terP',name:'PULL A — COSTAS',tag:'PULL',warm:'5 min remo/bike + ativação escapular (10 repetições)',finish:'Cardio obrigatório: 20 min (esteira inclinada ou bike) — ritmo de conversa curta',ex:[
+ {n:'Puxada alta frente (pulley)',s:'4 × 8',r:8,d:'75–90s',o:'RIR 1 · puxe com as costas',img:'Wide-Grip_Lat_Pulldown'}, {n:'Remada máquina (ou baixa)',s:'4 × 10',r:10,d:'75–90s',o:'RIR 1 · escápulas para trás',img:'Seated_Cable_Rows'}, {n:'Remada unilateral com halter',s:'3 × 10',r:10,d:'75–90s',o:'RIR 1 · sem girar o tronco',img:'One-Arm_Dumbbell_Row'}, {n:'Rosca direta (barra ou halteres)',s:'3 × 10',r:10,d:'60s',o:'RIR 0–1 · sem balançar',img:'Barbell_Curl'}, {n:'Rosca martelo',s:'3 × 12',r:12,d:'45–60s',o:'RIR 0',img:'Alternate_Hammer_Curl'}, {n:'Encolhimento (halteres ou máquina)',s:'3 × 15',r:15,d:'45–60s',o:'RIR 0 · 2 s no topo',img:'Dumbbell_Shrug'},]},
+ {id:'quaP',name:'LEGS A — QUADRÍCEPS',tag:'LEGS',warm:'5 min bike + mobilidade de quadril e tornozelo',finish:'Cardio obrigatório: 20 min (esteira inclinada ou bike) — ritmo de conversa curta',ex:[
+ {n:'Agachamento hack (ou smith)',s:'4 × 8',r:8,d:'90–120s',o:'RIR 1–2 · desce controlado',img:'Hack_Squat',img2:'Smith_Machine_Squat'}, {n:'Leg press',s:'4 × 10',r:10,d:'90s',o:'RIR 1–2 · amplitude cheia',img:'Leg_Press'}, {n:'Cadeira extensora',s:'3 × 12',r:12,d:'60s',o:'RIR 0–1 · 2 s no topo',img:'Leg_Extensions'}, {n:'Cadeira flexora',s:'3 × 12',r:12,d:'60s',o:'RIR 0–1',img:'Seated_Leg_Curl'}, {n:'Panturrilha em pé',s:'4 × 15',r:15,d:'45–60s',o:'RIR 0 · 2 s embaixo',img:'Standing_Calf_Raises'}, {n:'Abdômen máquina (ou prancha)',s:'3 × 15',r:15,d:'45–60s',o:'RIR 0 · sem puxar com o pescoço',img:'Ab_Crunch_Machine'},]},
+ {id:'quiP',name:'PUSH B — OMBRO',tag:'PUSH',warm:'5 min esteira/bike + 20 elevações laterais leves',finish:'Cardio obrigatório: 20 min (esteira inclinada ou bike) — ritmo de conversa curta',ex:[
+ {n:'Desenvolvimento máquina (ombro)',s:'4 × 8',r:8,d:'90s',o:'RIR 1–2 · sem arquear a lombar',img:'Machine_Shoulder_Military_Press'}, {n:'Desenvolvimento com halteres (sentado)',s:'3 × 10',r:10,d:'75–90s',o:'RIR 1–2',img:'Cable_Shoulder_Press'}, {n:'Elevação lateral com halteres',s:'4 × 12',r:12,d:'45–60s',o:'RIR 0 · série pesada no fim',img:'Side_Lateral_Raise'}, {n:'Elevação frontal (halteres ou corda)',s:'3 × 12',r:12,d:'45–60s',o:'RIR 0',img:'Front_Dumbbell_Raise'}, {n:'Crucifixo inclinado com halteres',s:'3 × 12',r:12,d:'60s',o:'RIR 0–1 · estica o peitoral',img:'Incline_Dumbbell_Press'}, {n:'Tríceps francês (ou testa)',s:'3 × 12',r:12,d:'45–60s',o:'RIR 0',img:'Dumbbell_One-Arm_Triceps_Extension'},]},
+ {id:'sexP',name:'PULL B — DORSAL',tag:'PULL',warm:'5 min remo/bike + 2 séries leves de face pull',finish:'Cardio obrigatório: 20 min (esteira inclinada ou bike) — ritmo de conversa curta',ex:[
+ {n:'Barra fixa assistida (ou gravitron)',s:'4 × 6',r:6,d:'90s',o:'RIR 1 · se não tiver, use puxada supinada',img:'Chin-Up'}, {n:'Remada cavalinho (T-bar ou máquina)',s:'4 × 10',r:10,d:'90s',o:'RIR 1 · peito apoiado',img:'Seated_Cable_Rows'}, {n:'Puxada supinada (pegada fechada)',s:'3 × 10',r:10,d:'75–90s',o:'RIR 1',img:'Wide-Grip_Lat_Pulldown'}, {n:'Rosca scott (banco ou máquina)',s:'3 × 10',r:10,d:'60s',o:'RIR 0–1',img:'Preacher_Curl'}, {n:'Rosca concentrada (ou alternada)',s:'3 × 12',r:12,d:'45–60s',o:'RIR 0',img:'Dumbbell_Bicep_Curl'}, {n:'Face pull (corda no pulley alto)',s:'3 × 15',r:15,d:'45–60s',o:'RIR 0 · cotovelos altos, puxa para a testa',img:'Face_Pull'},]},
+ {id:'sabP',name:'LEGS B — POSTERIOR',tag:'LEGS',warm:'5 min bike + alongamento de posterior',finish:'Cardio obrigatório: 20 min (esteira inclinada ou bike) — ritmo de conversa curta',ex:[
+ {n:'Stiff com barra (ou halteres)',s:'4 × 8',r:8,d:'90–120s',o:'RIR 2 · sem arquear a lombar',img:'Stiff-Legged_Dumbbell_Deadlift'}, {n:'Mesa flexora',s:'4 × 12',r:12,d:'60s',o:'RIR 0–1 · 2 s descendo',img:'Lying_Leg_Curls'}, {n:'Leg press (pés altos e largos)',s:'3 × 12',r:12,d:'90s',o:'RIR 1–2 · foco em glúteo',img:'Leg_Press'}, {n:'Cadeira abdutora',s:'3 × 15',r:15,d:'45–60s',o:'RIR 0',img:'Adductor'}, {n:'Panturrilha sentado',s:'4 × 15',r:15,d:'45–60s',o:'RIR 0 · 2 s embaixo',img:'Seated_Calf_Raise'}, {n:'Prancha',s:'3 × 45 s',r:45,d:'45–60s',o:'45 s por série · glúteo contraído',img:'Plank'},]},
+ {id:'domP',name:'Cardio longo + Core',tag:'CARDIO',warm:'5 min de caminhada leve para soltar',finish:'Alongamento completo de 8 min — é o dia de recuperar',ex:[
+ {n:'Esteira inclinada ou bike — bloco 1',s:'1 × 20 min',r:20,d:'—',o:'FC 120–135: dá para falar frase curta, não conversa',img:'Walking_Treadmill'},
+ {n:'Bike ergométrica — bloco 2',s:'1 × 15 min',r:15,d:'—',o:'Mantém a mesma FC; se subir demais, alivia',img:'Bicycling_Stationary'},
+ {n:'Prancha frontal',s:'3 × 40 s',r:40,d:'30s',o:'Corpo reto, glúteo contraído',img:'Plank'},
+ {n:'Prancha lateral (cada lado)',s:'2 × 25 s',r:25,d:'20s',o:'Quadril alto, sem deixar cair',img:'Push_Up_to_Side_Plank'},
+ {n:'Dead bug',s:'3 × 12',r:12,d:'30s',o:'Lombar colada no chão, movimento lento',img:'Dead_Bug'},
+ {n:'Elevação de pernas deitado',s:'3 × 12',r:12,d:'30s',o:'Desce sem tocar o chão',img:'Flat_Bench_Lying_Leg_Raise'}]}
+
  ]
 };
 let plan=load(PLAN_KEY,DEFAULT_PLAN),log=load(LOG_KEY,[]),view='dash',curDay=null,curDate=null;
@@ -1335,7 +1324,7 @@ function vCfg(){
  h+='<div class="btnrow"><button class="btn sec" data-refresh="1">🔄 Atualizar app (buscar versão nova)</button></div>';
  h+='<div class="btnrow"><button class="btn danger" data-wipe="1">Apagar histórico</button></div></div>';
  const _a=load(ARCH_KEY,[]);
- h+='<div class="card"><h2>Sobre</h2><p class="muted">Plano Push/Pull/Legs 3x/semana · ~45 min por sessão.<br>Versão 7.2 · 10/12/2026 · café de 10/12 lançado.<br>'+( _a.length?('Treinos antigos preservados: '+_a.map(function(d){return esc(d.name)}).join(', ')+'.<br>'):'')+'Para mudanças estruturais, peça ao Side no Maestro.</p></div>';
+ h+='<div class="card"><h2>Sobre</h2><p class="muted">Plano Push/Pull/Legs 3x/semana · ~45 min por sessão.<br>Versão 8.0 · 14/12/2026 · plano de férias: 6 treinos + cardio no fim de cada um, academia diária.<br>'+( _a.length?('Treinos antigos preservados: '+_a.map(function(d){return esc(d.name)}).join(', ')+'.<br>'):'')+'Para mudanças estruturais, peça ao Side no Maestro.</p></div>';
  return h;
 }
 function doExport(){const blob=new Blob([JSON.stringify({plan,log,arch:load(ARCH_KEY,[]),bp:load(BP_KEY,[]),dieta:load(DIETA_KEY,[]),exported:todayISO()},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='treino-backup-'+todayISO()+'.json';a.click()}
