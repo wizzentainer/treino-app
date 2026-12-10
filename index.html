@@ -106,6 +106,11 @@ nav button .ic{font-size:17px}
 .alimRow .s{font-size:11px;color:var(--mut);margin-top:2px}
 .pillb{font-size:11px;padding:5px 10px;border-radius:99px;border:1px solid var(--line);background:var(--card2);color:var(--mut);cursor:pointer}
 .pillb.on{background:rgba(46,204,113,.18);border-color:rgba(46,204,113,.5);color:var(--ok)}
+.pillb.mais{border-style:dashed;color:var(--mut)}
+.pillb.mais.on{border-style:solid}
+.maisbox{margin-top:7px;padding:9px;border:1px dashed var(--line);border-radius:10px;background:rgba(255,255,255,.02)}
+.maisbox .lbl{font-size:10.5px;letter-spacing:.4px;text-transform:uppercase;color:var(--mut);margin-bottom:7px}
+.rowbtns{margin-top:7px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .catHdr{display:flex;justify-content:space-between;align-items:center;margin:16px 0 4px}
 .catHdr h3{margin:0}
 .bar2{height:8px;background:var(--card2);border-radius:99px;overflow:hidden;margin-top:6px}
@@ -1140,6 +1145,13 @@ function vDieta(){
    var mv=['cafe','almoco','lanche','jantar','extra'].filter(function(x){return x!==c[0]}).map(function(x){
      return '<button class="pillb" style="font-size:10px;padding:3px 8px;margin:3px 4px 0 0" onclick="moverItemQ('+kk+',\''+x+'\')">→ '+CATNOME[x]+'</button>';
    }).join('');
+   var abertoMov=(moverAberto===keyDe(i));
+   mv+='<button class="pillb'+(abertoMov?' on':'')+'" style="font-size:10px;padding:3px 8px;margin:3px 4px 0 0;border-style:dashed" onclick="abrirOutras(\''+esc(i.n).replace(/'/g,"\\'")+'\',\''+c[0]+'\')">'+(abertoMov?'✕ fechar':'⋯ todas')+'</button>';
+   if(abertoMov){
+     mv='<div style="margin-top:2px">'+['cafe','almoco','lanche','jantar','extra'].filter(function(x){return x!==c[0]}).map(function(x){
+       return '<button class="pillb" style="font-size:10px;padding:4px 9px;margin:3px 4px 0 0" onclick="moverItemQ('+kk+',\''+x+'\')">'+CATICO[x]+' '+CATNOME[x]+'</button>';
+     }).join('')+'</div>';
+   }
    h+='<div class="hist-item"><div class="x" style="flex:1"><b>'+esc(i.n)+'</b> <span class="tiny">'+Math.round(a[2]*q)+' kcal · '+Math.round(a[3]*q)+' g prot</span><div>'+mv+'</div></div>'+
       '<input type="text" inputmode="decimal" value="'+q+'" style="width:52px;padding:6px;text-align:center" onchange="setQtdQ('+kk+',this.value)">'+
       '<button class="xbtn" style="flex:0 0 auto;padding:6px 8px;color:var(--bad)" onclick="delItemQ('+kk+')">🗑</button></div>';
@@ -1207,24 +1219,41 @@ function vDieta(){
 }
 var CATNOME={cafe:'Café',almoco:'Almoço',lanche:'Lanche',jantar:'Jantar',extra:'Extra'};
 var CATICO={cafe:'🌅',almoco:'🍽️',lanche:'🍎',jantar:'🌙',extra:'➕'};
+var buscaAberta=null;   // nome do alimento com o painel "todas as refeições" aberto
+
 function buscaHtml(){
  var q=(dietaBusca||'').toLowerCase().trim();
  var lista=ALIM.filter(function(a){return !q||a[0].toLowerCase().indexOf(q)>=0});
  if(!lista.length)return '<p class="muted">Nenhum alimento encontrado. Me peça no chat para cadastrar.</p>';
  var r=getDia(dietaDia);
- var out='<p class="tiny" style="margin-bottom:8px">Toque na refeição para lançar. A primeira é a sugerida para aquele alimento.</p>';
+ var out='<p class="tiny" style="margin-bottom:8px">Toque na refeição para lançar. As primeiras são as sugeridas para aquele alimento — para pôr em outra, use <b>outras refeições</b>.</p>';
  lista.slice(0,16).forEach(function(a){
-  var refs=refsDe(a[0]);
+  var nome=a[0];
+  var refs=refsDe(nome).filter(function(c){return c!=='extra'});     // sugeridas, sem "extra"
   var botoes=refs.map(function(c){
-   var sel=r.itens.some(function(x){return x.n===a[0]&&(x.cat||'extra')===c});
-   return '<button class="pillb'+(sel?' on':'')+'" onclick="addItemRefr(\''+a[0].replace(/'/g,"\\'")+'\',\''+c+'\')">'+CATICO[c]+' '+CATNOME[c]+'</button>';
+   var sel=r.itens.some(function(x){return x.n===nome&&(x.cat||'extra')===c});
+   return '<button class="pillb'+(sel?' on':'')+'" onclick="addItemRefr(\''+nome.replace(/'/g,"\\'")+'\',\''+c+'\')">'+CATICO[c]+' '+CATNOME[c]+'</button>';
   }).join('');
+  var aberto=(buscaAberta===nome);
+  botoes+='<button class="pillb mais'+(aberto?' on':'')+'" onclick="toggleMais(\''+nome.replace(/'/g,"\\'")+'\')">'+(aberto?'✕ fechar':'⋯ outras refeições')+'</button>';
   out+='<div class="alimRow"><div><div class="t">'+esc(a[0])+' <span class="tiny">'+esc(a[1])+'</span></div>'+
        '<div class="s">'+a[2]+' kcal · '+a[3]+' g prot · '+a[4]+'g carb · '+a[5]+'g gord</div>'+
-       '<div style="margin-top:6px;display:flex;gap:5px;flex-wrap:wrap">'+botoes+'</div></div></div>';
+       '<div class="rowbtns" style="margin-top:6px">'+botoes+'</div>';
+  if(aberto){
+   var todas=['cafe','almoco','lanche','jantar','extra'];
+   var b2=todas.map(function(c){
+    var sel=r.itens.some(function(x){return x.n===nome&&(x.cat||'extra')===c});
+    var sug=refs.indexOf(c)>=0;
+    return '<button class="pillb'+(sel?' on':'')+'" style="'+(sug?'opacity:.75':'')+'" onclick="addItemRefr(\''+nome.replace(/'/g,"\\'")+'\',\''+c+'\')">'+CATICO[c]+' '+CATNOME[c]+(sug?' ✓':'')+'</button>';
+   }).join('');
+   out+='<div class="maisbox"><div class="lbl">lançar em qualquer refeição</div><div style="display:flex;gap:5px;flex-wrap:wrap">'+b2+'</div></div>';
+  }
+  out+='</div></div>';
  });
  return out;
 }
+function toggleMais(nome){buscaAberta=(buscaAberta===nome?null:nome);renderBusca()}
+
 function addItemRefr(nome,cat){
  var r=getDia(dietaDia);delete r.manual;
  var ex=achaItem(r,nome,cat);
@@ -1249,6 +1278,12 @@ function moverItemQ(k,cat){
  r.itens=r.itens.filter(function(x){return keyDe(x)!==k});
  var ex=achaItem(r,n,cat); if(ex)ex.q=(+ex.q||0)+q; else r.itens.push({n:n,q:q,cat:cat});
  salvarDia(r);render();toast(n+' → '+CATNOME[cat]);
+}
+var moverAberto=null;
+function abrirOutras(nome,deCat){
+ var k=nome+'|'+deCat;
+ moverAberto=(moverAberto===k?null:k);
+ render();
 }
 function setPeso(v){var r=getDia(dietaDia);r.peso=String(v).replace(',','.');salvarDia(r);render()}
 function setObsQ(v){var r=getDia(dietaDia);r.obs=v;salvarDia(r)}
@@ -1278,7 +1313,7 @@ function vCfg(){
  h+='<div class="btnrow"><button class="btn sec" data-refresh="1">🔄 Atualizar app (buscar versão nova)</button></div>';
  h+='<div class="btnrow"><button class="btn danger" data-wipe="1">Apagar histórico</button></div></div>';
  const _a=load(ARCH_KEY,[]);
- h+='<div class="card"><h2>Sobre</h2><p class="muted">Plano Push/Pull/Legs 3x/semana · ~45 min por sessão.<br>Versão 6.7 · 09/12/2026 · dieta de 09/12 lançada (1.994 kcal / 153 g).<br>'+( _a.length?('Treinos antigos preservados: '+_a.map(function(d){return esc(d.name)}).join(', ')+'.<br>'):'')+'Para mudanças estruturais, peça ao Side no Maestro.</p></div>';
+ h+='<div class="card"><h2>Sobre</h2><p class="muted">Plano Push/Pull/Legs 3x/semana · ~45 min por sessão.<br>Versão 6.8 · 09/12/2026 · qualquer alimento em qualquer refeição.<br>'+( _a.length?('Treinos antigos preservados: '+_a.map(function(d){return esc(d.name)}).join(', ')+'.<br>'):'')+'Para mudanças estruturais, peça ao Side no Maestro.</p></div>';
  return h;
 }
 function doExport(){const blob=new Blob([JSON.stringify({plan,log,arch:load(ARCH_KEY,[]),bp:load(BP_KEY,[]),dieta:load(DIETA_KEY,[]),exported:todayISO()},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='treino-backup-'+todayISO()+'.json';a.click()}
