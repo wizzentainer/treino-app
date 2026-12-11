@@ -832,6 +832,10 @@ var ALIM=[
  ["Café com leite","xícara",60,3,5,3,["cafe"]],
  ["Suco de laranja","copo 200ml",90,1.4,21,0.2,["cafe","lanche"]],
  ["Refrigerante zero","lata",0,0,0,0,["extra"]],
+ ["Coca-Cola normal","copo 250ml",105,0,26.5,0,["extra"]],
+ ["Salgadinho de pacote (55 g)","pacote pequeno",290,4,28,18,["extra"]],
+ ["Salgadinho de pacote (90 g)","pacote médio",470,6,45,29,["extra"]],
+ ["Salgadinho de pacote (140 g)","pacote grande",730,9,70,45,["extra"]],
  ["Cerveja","lata 350ml",150,1.5,12,0,["extra"]],
  ["Gelatina zero","un",15,1,1,0,["almoco","jantar"]],
  ["Mousse/pudim diet","un",90,3,12,3,["jantar"]],
@@ -1325,7 +1329,7 @@ function vCfg(){
  h+='<div class="btnrow"><button class="btn sec" data-refresh="1">🔄 Atualizar app (buscar versão nova)</button></div>';
  h+='<div class="btnrow"><button class="btn danger" data-wipe="1">Apagar histórico</button></div></div>';
  const _a=load(ARCH_KEY,[]);
- h+='<div class="card"><h2>Sobre</h2><p class="muted">Plano Push/Pull/Legs 3x/semana · ~45 min por sessão.<br>Versão 8.3 · 11/12/2026 · leitura de 11/12 (98,6 kg — gordura idêntica, ganho é água).<br>'+( _a.length?('Treinos antigos preservados: '+_a.map(function(d){return esc(d.name)}).join(', ')+'.<br>'):'')+'Para mudanças estruturais, peça ao Side no Maestro.</p></div>';
+ h+='<div class="card"><h2>Sobre</h2><p class="muted">Plano Push/Pull/Legs 3x/semana · ~45 min por sessão.<br>Versão 8.4 · 11/12/2026 · Coca normal e salgadinho de pacote (3 tamanhos) no banco.<br>'+( _a.length?('Treinos antigos preservados: '+_a.map(function(d){return esc(d.name)}).join(', ')+'.<br>'):'')+'Para mudanças estruturais, peça ao Side no Maestro.</p></div>';
  return h;
 }
 function doExport(){const blob=new Blob([JSON.stringify({plan,log,arch:load(ARCH_KEY,[]),bp:load(BP_KEY,[]),dieta:load(DIETA_KEY,[]),exported:todayISO()},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='treino-backup-'+todayISO()+'.json';a.click()}
