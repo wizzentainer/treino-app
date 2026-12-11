@@ -852,6 +852,9 @@ var ALIM=[
  ["Pizza borda fina","fatia",270,11,33,10,["extra"]],
  ["Pastel frito","un",180,5,18,10,["extra"]],
  ["Coxinha","un",230,8,22,12,["extra"]],
+ ["Empadinha de frango","un (50g)",140,4.5,13,7.5,["lanche","extra"]],
+ ["Empadinha de palmito","un (50g)",125,2.5,13,7,["extra"]],
+ ["Bolo de aniversário","fatia pequena",180,2,28,7,["extra"]],
  ["Hambúrguer artesanal","un",550,28,45,28,["extra"]],
  ["X-Burger gourmet duplo","un",865,60,31,55,["jantar","extra"]],
  ["X-Burger gourmet simples","un",620,38,30,38,["jantar","extra"]],
@@ -1329,7 +1332,7 @@ function vCfg(){
  h+='<div class="btnrow"><button class="btn sec" data-refresh="1">🔄 Atualizar app (buscar versão nova)</button></div>';
  h+='<div class="btnrow"><button class="btn danger" data-wipe="1">Apagar histórico</button></div></div>';
  const _a=load(ARCH_KEY,[]);
- h+='<div class="card"><h2>Sobre</h2><p class="muted">Plano Push/Pull/Legs 3x/semana · ~45 min por sessão.<br>Versão 8.4 · 11/12/2026 · Coca normal e salgadinho de pacote (3 tamanhos) no banco.<br>'+( _a.length?('Treinos antigos preservados: '+_a.map(function(d){return esc(d.name)}).join(', ')+'.<br>'):'')+'Para mudanças estruturais, peça ao Side no Maestro.</p></div>';
+ h+='<div class="card"><h2>Sobre</h2><p class="muted">Plano Push/Pull/Legs 3x/semana · ~45 min por sessão.<br>Versão 8.5 · 11/12/2026 · empadinha, palmito e bolo no banco de extras.<br>'+( _a.length?('Treinos antigos preservados: '+_a.map(function(d){return esc(d.name)}).join(', ')+'.<br>'):'')+'Para mudanças estruturais, peça ao Side no Maestro.</p></div>';
  return h;
 }
 function doExport(){const blob=new Blob([JSON.stringify({plan,log,arch:load(ARCH_KEY,[]),bp:load(BP_KEY,[]),dieta:load(DIETA_KEY,[]),exported:todayISO()},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='treino-backup-'+todayISO()+'.json';a.click()}
