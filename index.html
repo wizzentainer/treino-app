@@ -873,7 +873,7 @@ var ALIM=[
 ];
 
 var SEED_LOG=[
- {seedid:"11-12-cardio",date:"2026-12-11",dayId:"cardio",dayName:"Cardio — bicicleta + esteira + caminhada",exNames:["Bicicleta + esteira (27:50)","Caminhada interna 2,65 km (31:55)"],sets:[{done:true},{done:true}],obs:"Duas sessões seguidas das 21:16 às 22:16 = 59:45 e 344 kcal ativas (470 total). Bike/esteira: 27:50, 152 kcal, FC 110, esforço 5/10, Z1 82%. Caminhada interna: 31:55, 2,65 km a 4,98 km/h, 192 kcal, FC 117, esforço 7/10. Média ponderada 114 bpm — ainda Z1 alto/Z2 baixo."},
+ {seedid:"11-12-cardio",date:"2026-12-11",dayId:"cardio",dayName:"Cardio — bicicleta + esteira + caminhada",exNames:["Bicicleta + esteira (27:50)","Caminhada interna 2,65 km (31:55)"],sets:[{done:true},{done:true}],obs:"Duas sessões das 21:16 às 22:16 = 59:45 e 344 kcal ativas (470 total). Bike/esteira 27:50 (152 kcal, FC 110, Z1 82%). Caminhada interna 31:55 — 2,65 km, 192 kcal, FC média 117 e PICO 142, esforço 7/10. Zonas da caminhada: Z1 12:32, Z2 16:12, Z3 03:11 = 61% acima de Z1. Combinado: Z1 35:19 (59%), Z2 21:15 (36%), Z3 03:11 (5%). Parciais 11:40/11:06/08:45 com FC 115/122/116."},
  {seedid:"09-12-pull",date:"2026-12-09",dayId:"quaP",dayName:"Quarta — Pull",exNames:["Puxada alta frente (pulley)","Remada máquina (ou remada baixa)","Remada unilateral com halter","Rosca direta (barra ou halteres)","Rosca martelo","Encolhimento (halteres ou máquina)"],sets:[{done:true},{done:true},{done:true},{done:true},{done:true},{done:true}],obs:"48:45 no relógio · 305 kcal ativas / 403 total · FC média 110 (máx 146) · esforço 6/10. Z1 33:35 · Z2 9:38 · Z3 5:29 — 6,26 kcal/min, 2º melhor de força. Bloco final sem meta mais denso (8,15 kcal/min)."}];
 function semearLog(){
  var tem=load(LOG_KEY,[]);
@@ -1333,7 +1333,7 @@ function vCfg(){
  h+='<div class="btnrow"><button class="btn sec" data-refresh="1">🔄 Atualizar app (buscar versão nova)</button></div>';
  h+='<div class="btnrow"><button class="btn danger" data-wipe="1">Apagar histórico</button></div></div>';
  const _a=load(ARCH_KEY,[]);
- h+='<div class="card"><h2>Sobre</h2><p class="muted">Plano Push/Pull/Legs 3x/semana · ~45 min por sessão.<br>Versão 8.7 · 11/12/2026 · cardio de 11/12 completo: 59:45 (bike + esteira + caminhada 2,65 km).<br>'+( _a.length?('Treinos antigos preservados: '+_a.map(function(d){return esc(d.name)}).join(', ')+'.<br>'):'')+'Para mudanças estruturais, peça ao Side no Maestro.</p></div>';
+ h+='<div class="card"><h2>Sobre</h2><p class="muted">Plano Push/Pull/Legs 3x/semana · ~45 min por sessão.<br>Versão 8.8 · 11/12/2026 · zonas reais do cardio de 11/12 (61% acima de Z1 na caminhada).<br>'+( _a.length?('Treinos antigos preservados: '+_a.map(function(d){return esc(d.name)}).join(', ')+'.<br>'):'')+'Para mudanças estruturais, peça ao Side no Maestro.</p></div>';
  return h;
 }
 function doExport(){const blob=new Blob([JSON.stringify({plan,log,arch:load(ARCH_KEY,[]),bp:load(BP_KEY,[]),dieta:load(DIETA_KEY,[]),exported:todayISO()},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='treino-backup-'+todayISO()+'.json';a.click()}
