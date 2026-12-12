@@ -873,6 +873,7 @@ var ALIM=[
 ];
 
 var SEED_LOG=[
+ {seedid:"11-12-cardio",date:"2026-12-11",dayId:"cardio",dayName:"Cardio — bicicleta + esteira",exNames:["Bicicleta + esteira"],sets:[{done:true}],obs:"27:50 · 152 kcal ativas / 211 total · FC média 110 (pico 129) · esforço 5/10. Z1 22:47 (82%) · Z2 05:03 (18%) · Z3 00:00 — 5,46 kcal/min, abaixo do treino de força. Ritmo de conversa: faltou intensidade."},
  {seedid:"09-12-pull",date:"2026-12-09",dayId:"quaP",dayName:"Quarta — Pull",exNames:["Puxada alta frente (pulley)","Remada máquina (ou remada baixa)","Remada unilateral com halter","Rosca direta (barra ou halteres)","Rosca martelo","Encolhimento (halteres ou máquina)"],sets:[{done:true},{done:true},{done:true},{done:true},{done:true},{done:true}],obs:"48:45 no relógio · 305 kcal ativas / 403 total · FC média 110 (máx 146) · esforço 6/10. Z1 33:35 · Z2 9:38 · Z3 5:29 — 6,26 kcal/min, 2º melhor de força. Bloco final sem meta mais denso (8,15 kcal/min)."}];
 function semearLog(){
  var tem=load(LOG_KEY,[]);
@@ -1332,7 +1333,7 @@ function vCfg(){
  h+='<div class="btnrow"><button class="btn sec" data-refresh="1">🔄 Atualizar app (buscar versão nova)</button></div>';
  h+='<div class="btnrow"><button class="btn danger" data-wipe="1">Apagar histórico</button></div></div>';
  const _a=load(ARCH_KEY,[]);
- h+='<div class="card"><h2>Sobre</h2><p class="muted">Plano Push/Pull/Legs 3x/semana · ~45 min por sessão.<br>Versão 8.5 · 11/12/2026 · empadinha, palmito e bolo no banco de extras.<br>'+( _a.length?('Treinos antigos preservados: '+_a.map(function(d){return esc(d.name)}).join(', ')+'.<br>'):'')+'Para mudanças estruturais, peça ao Side no Maestro.</p></div>';
+ h+='<div class="card"><h2>Sobre</h2><p class="muted">Plano Push/Pull/Legs 3x/semana · ~45 min por sessão.<br>Versão 8.6 · 11/12/2026 · cardio de 11/12 no histórico (27:50).<br>'+( _a.length?('Treinos antigos preservados: '+_a.map(function(d){return esc(d.name)}).join(', ')+'.<br>'):'')+'Para mudanças estruturais, peça ao Side no Maestro.</p></div>';
  return h;
 }
 function doExport(){const blob=new Blob([JSON.stringify({plan,log,arch:load(ARCH_KEY,[]),bp:load(BP_KEY,[]),dieta:load(DIETA_KEY,[]),exported:todayISO()},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='treino-backup-'+todayISO()+'.json';a.click()}
