@@ -490,7 +490,7 @@ function delBP(id){
 }
 
 // ===================== BIOIMPEDÂNCIA =====================
-var BIO_SEED_VER=5;
+var BIO_SEED_VER=6;
 var SEED_BIO=[
  {date:'2026-11-23',peso:98.1,imc:31.7,gorduraPct:32.5,gorduraKg:31.9,muscularKg:62.1,muscularPct:63.3,visceral:14,aguaPct:47.4,ffm:66.2,tmb:1910,ossoKg:3.4,protKg:16.2,hora:'19:45',jejum:false},
  {date:'2026-11-24',peso:98.2,imc:31.7,gorduraPct:32.6,gorduraKg:32.0,muscularKg:62.1,muscularPct:63.2,visceral:14,aguaPct:47.4,ffm:66.2,tmb:1910,ossoKg:3.4,protKg:16.2,hora:'06:14',jejum:true},
@@ -509,7 +509,8 @@ var SEED_BIO=[
  {date:'2026-12-08',peso:98.4,imc:31.8,gorduraPct:32.7,gorduraKg:32.2,muscularKg:62.1,muscularPct:63.1,visceral:14.1,aguaPct:47.4,ffm:66.2,tmb:1912,ossoKg:3.4,protKg:16.2,hora:'06:13',jejum:true},
  {date:'2026-12-09',peso:98.4,imc:31.8,gorduraPct:32.7,gorduraKg:32.2,muscularKg:62.1,muscularPct:63.1,visceral:14.1,aguaPct:47.4,ffm:66.2,tmb:1912,ossoKg:3.4,protKg:16.2,hora:'06:35',jejum:true},
  {date:'2026-12-10',peso:98.4,imc:31.8,gorduraPct:32.7,gorduraKg:32.2,muscularKg:62.1,muscularPct:63.1,visceral:14.1,aguaPct:47.3,ffm:66.2,tmb:1912,ossoKg:3.4,protKg:16.2,hora:'06:03',jejum:true},
- {date:'2026-12-11',peso:98.6,imc:31.8,gorduraPct:32.7,gorduraKg:32.2,muscularKg:62.2,muscularPct:63.1,visceral:14.1,aguaPct:47.3,ffm:66.4,tmb:1915,ossoKg:3.5,protKg:16.3,hora:'06:35',jejum:true}
+ {date:'2026-12-11',peso:98.6,imc:31.8,gorduraPct:32.7,gorduraKg:32.2,muscularKg:62.2,muscularPct:63.1,visceral:14.1,aguaPct:47.3,ffm:66.4,tmb:1915,ossoKg:3.5,protKg:16.3,hora:'06:35',jejum:true},
+ {date:'2026-12-12',peso:98.6,imc:31.8,gorduraPct:32.7,gorduraKg:32.2,muscularKg:62.2,muscularPct:63.1,visceral:14.1,aguaPct:47.4,ffm:66.4,tmb:1915,ossoKg:3.5,protKg:16.3,hora:'06:33',jejum:true}
 ];
 function bioLista(){var a=load(BIO_KEY,null);return (a||[]).slice().sort(function(x,y){return x.date<y.date?-1:1})}
 function seedBio(){
@@ -1333,7 +1334,7 @@ function vCfg(){
  h+='<div class="btnrow"><button class="btn sec" data-refresh="1">🔄 Atualizar app (buscar versão nova)</button></div>';
  h+='<div class="btnrow"><button class="btn danger" data-wipe="1">Apagar histórico</button></div></div>';
  const _a=load(ARCH_KEY,[]);
- h+='<div class="card"><h2>Sobre</h2><p class="muted">Plano Push/Pull/Legs 3x/semana · ~45 min por sessão.<br>Versão 8.8 · 11/12/2026 · zonas reais do cardio de 11/12 (61% acima de Z1 na caminhada).<br>'+( _a.length?('Treinos antigos preservados: '+_a.map(function(d){return esc(d.name)}).join(', ')+'.<br>'):'')+'Para mudanças estruturais, peça ao Side no Maestro.</p></div>';
+ h+='<div class="card"><h2>Sobre</h2><p class="muted">Plano Push/Pull/Legs 3x/semana · ~45 min por sessão.<br>Versão 8.9 · 12/12/2026 · leitura de 12/12 (98,6 kg, 5º dia com gordura em 32,2 kg).<br>'+( _a.length?('Treinos antigos preservados: '+_a.map(function(d){return esc(d.name)}).join(', ')+'.<br>'):'')+'Para mudanças estruturais, peça ao Side no Maestro.</p></div>';
  return h;
 }
 function doExport(){const blob=new Blob([JSON.stringify({plan,log,arch:load(ARCH_KEY,[]),bp:load(BP_KEY,[]),dieta:load(DIETA_KEY,[]),exported:todayISO()},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='treino-backup-'+todayISO()+'.json';a.click()}
