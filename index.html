@@ -93,6 +93,15 @@ nav button .ic{font-size:17px}
 .fld{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px}
 .fld label{display:block;font-size:10px;color:var(--mut);margin-bottom:4px;text-transform:uppercase;letter-spacing:.4px}
 .fld input,.fld select{width:100%;background:var(--card);border:1px solid var(--line);border-radius:8px;color:var(--txt);padding:8px;font-size:15px}
+/* KPI em duas linhas: média 7d em cima (destaque), hoje embaixo (menor) */
+.kpi2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 6px}
+.kpi2 .k{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+.kpi2 .v{font-size:19px;font-weight:700;line-height:1.2}
+.kpi2 .l{font-size:10px;letter-spacing:.5px;color:var(--mut);text-transform:uppercase;margin-bottom:2px}
+.kpi3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:0 0 10px;opacity:.92}
+.kpi3 .k{text-align:center;padding:6px 4px;border-radius:8px;background:rgba(255,255,255,.03)}
+.kpi3 .v{font-size:15px;font-weight:700}
+.kpi3 .l{font-size:9.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.3px}
 .kpi{display:flex;gap:10px;margin-bottom:12px}
 .kpi .k{flex:1;background:var(--card2);border-radius:12px;padding:12px;text-align:center;border:1px solid var(--line)}
 .kpi .k .v{font-size:20px;font-weight:700}
@@ -336,7 +345,7 @@ function finishDay(){
  toast(dISO===todayISO()?'Treino registrado! 💪':'Treino de '+fmtDate(dISO)+' registrado! 💪');
 }
 function vPlano(){
- let h='<div class="card"><h2>Plano de treino — Push / Pull / Legs</h2><p class="muted">3x/semana · ~45 min por sessão. Toque num treino para editar exercícios, séries e observações.</p></div>';
+ let h='<div class="card"><h2>Plano de treino — Push / Pull / Legs</h2><p class="muted">'+(feriasIdx(todayISO())>=0?'<b>Férias: academia todo dia</b> + cardio de 20 min no fim · ~45 min por sessão.':'3x/semana · ~45 min por sessão.')+' Toque num treino para editar exercícios, séries e observações.</p></div>';
  plan.days.forEach(d=>{h+='<button class="daybtn" data-edit="'+d.id+'"><div><div class="t">'+esc(d.name)+'</div><div class="s">'+d.ex.length+' exercícios</div></div><span class="badge">Editar</span></button>'});
  const arch=load(ARCH_KEY,[]);
  if(arch.length){
@@ -612,9 +621,30 @@ function vDash(){
   var dPeso=(ult.peso-base.peso), dGord=(ult.gorduraKg-base.gorduraKg), dMusc=(ult.muscularKg-base.muscularKg);
   var corPeso=dPeso<0?'var(--ok)':'var(--warn)';
   h+='<div class="card"><h3>Peso e composição</h3>';
-  h+='<p class="tiny" style="margin:-4px 0 8px">Comparado com a base de '+fmtDate(BASE_DATA)+' ('+base.peso+' kg)</p>';
-  h+='<div class="kpi"><div class="k"><div class="v" style="color:'+corPeso+'">'+ult.peso+'</div><div class="l">peso kg '+(dPeso<=0?'▼':'▲')+Math.abs(dPeso).toFixed(1)+'</div></div>'+
-     '<div class="k"><div class="v" style="color:'+(dGord<0?'var(--ok)':'var(--bad)')+'">'+ult.gorduraKg+'</div><div class="l">gordura kg '+(dGord<=0?'▼':'▲')+Math.abs(dGord).toFixed(1)+'</div></div>'+
+  h+='<p class="tiny" style="margin:-4px 0 8px">Média = a leitura que vale (o dia isolado é água). A linha de baixo é contra a base de '+fmtDate(BASE_DATA)+' ('+base.peso+' kg).</p>';
+  // média de 7 dias por JANELA DE CALENDÁRIO (slice(-7) pega 7 leituras, que podem cobrir 16 dias)
+  function mediaJanela(ini,fim,campo){
+   var a=bio.filter(function(x){return x.date>=ini&&x.date<fim});
+   if(!a.length)return null;
+   return a.reduce(function(t,x){return t+(x[campo]||0)},0)/a.length;
+  }
+  var fAtual=todayISO();
+  var p7=function(n){var d=new Date(fAtual+'T12:00:00');d.setDate(d.getDate()-n);
+   return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+  var iniAt=p7(6), iniAnt=p7(13);
+  var mPeso7=mediaJanela(iniAt,'9999','peso'), mGord7=mediaJanela(iniAt,'9999','gorduraKg');
+  var nAt=bio.filter(function(x){return x.date>=iniAt}).length;
+  var mPeso7a=mediaJanela(iniAnt,iniAt,'peso'), mGord7a=mediaJanela(iniAnt,iniAt,'gorduraKg');
+  if(mPeso7===null){mPeso7=ult.peso;mGord7=ult.gorduraKg;nAt=1}
+  var dM7=(mPeso7a!==null)?mPeso7-mPeso7a:0, dG7=(mGord7a!==null)?mGord7-mGord7a:0;
+  var temAnt=(mPeso7a!==null);
+  // Linha 1: MÉDIA DE 7 DIAS (o que decide) — comparação com a semana anterior
+  h+='<div class="kpi2"><div class="k"><div class="l">MÉDIA 7 DIAS'+(nAt<7?' · '+nAt+' leituras':'')+'</div><div class="v">'+mPeso7.toFixed(1)+' kg '+(temAnt?'<span class="tiny" style="color:'+(dM7<=0?'var(--ok)':'var(--warn)')+'">'+(dM7<=0?'▼':'▲')+Math.abs(dM7).toFixed(2)+'</span>':'')+'</div></div>'+
+     '<div class="k"><div class="l">GORDURA 7 DIAS</div><div class="v" style="color:'+(dG7<=0?'var(--ok)':'var(--bad)')+'">'+mGord7.toFixed(1)+' kg '+(temAnt?'<span class="tiny">'+(dG7<=0?'▼':'▲')+Math.abs(dG7).toFixed(2)+'</span>':'')+'</div></div></div>';
+  h+='<p class="tiny" style="margin:-2px 0 8px">'+(temAnt?'Comparado com os 7 dias anteriores.':'Primeira semana — ainda sem base de comparação.')+'</p>';
+  // Linha 2: HOJE (contra a base) — o dia isolado, explicitamente rotulado como água
+  h+='<div class="kpi3"><div class="k"><div class="v" style="color:'+corPeso+'">'+ult.peso+'</div><div class="l">hoje '+(dPeso<=0?'▼':'▲')+Math.abs(dPeso).toFixed(1)+'</div></div>'+
+     '<div class="k"><div class="v" style="color:'+(dGord<0?'var(--ok)':'var(--bad)')+'">'+ult.gorduraKg+'</div><div class="l">gordura '+(dGord<=0?'▼':'▲')+Math.abs(dGord).toFixed(1)+'</div></div>'+
      '<div class="k"><div class="v" style="color:'+(dMusc>=0?'var(--ok)':'var(--warn)')+'">'+ult.muscularKg+'</div><div class="l">músculo '+(dMusc>=0?'▲':'▼')+Math.abs(dMusc).toFixed(1)+'</div></div></div>';
   // gráfico de peso
   var hist=bio.slice(-14);
@@ -652,23 +682,36 @@ function vDash(){
   var metaKg=Math.round(ult.peso*0.93*10)/10;
   var falta=(ult.peso-metaKg);
   h+='<p class="tiny" style="margin-top:8px">Meta de −7% (reverter esteatose): <b>'+metaKg.toFixed(1)+' kg</b> · faltam <b>'+falta.toFixed(1)+' kg</b></p>';
+  // alvo das férias (aprovado em 12/12): 96,4 kg em 09/01/2027 — a prova é a massa gorda 32,2 -> 31,0
+  var diasFim=Math.round((new Date('2027-01-09T12:00:00')-new Date(todayISO()+'T12:00:00'))/86400000);
+  var faltaFer=+(ult.peso-96.4).toFixed(1);
+  if(diasFim>0){
+   h+='<p class="tiny" style="margin-top:6px;padding-top:6px;border-top:1px solid var(--line)">Alvo das férias (09/01): <b>96,4 kg</b> · faltam <b>'+faltaFer.toFixed(1)+' kg</b> em '+diasFim+' dias = <b>'+(faltaFer>0?Math.round(faltaFer*7700/diasFim):0)+' kcal/dia</b></p>';
+   h+='<p class="tiny">Gordura: <b>'+ult.gorduraKg+' kg</b> de 32,2 · alvo 31,0 kg '+(ult.gorduraKg<=31.0?'✅':'<b>'+(ult.gorduraKg-31.0).toFixed(1)+' kg</b>')+'</p>';
+  }
   if(ult.visceral)h+='<p class="tiny">Gordura visceral <b>'+ult.visceral+'</b> (meta &lt;10) · água '+ult.aguaPct+'% · TMB '+(ult.tmb||'—')+' kcal</p>';
   h+='<button class="btn sec" style="margin-top:10px" data-goview="bio">⚖️ Registrar bioimpedância</button></div>';
  }
 
- // ---- bloco 2: dieta (média 7 dias)
+ // ---- bloco 2: dieta (média dos 7 DIAS de calendário, não dos últimos 7 registros)
  if(dietas.length){
-  var sem=dietas.slice(-7).map(function(r){return totais(r)});
+  var janela=janelaDias(todayISO(),7);
+  var todos=janela.map(function(iso){var rr=dietas.filter(function(x){return x.date===iso})[0];return rr?totais(rr):null}).filter(function(x){return !!x});
+  // dia com menos de 3 refeições é registro PARCIAL: entra na média só se fechar >=3 (senão derruba a média sem ser verdade)
+  var sem=todos.filter(function(t){return (t.ref||0)>=3});
+  var parciais=todos.length-sem.length;
+  if(!sem.length)sem=todos;
   var mk=Math.round(sem.reduce(function(a,t){return a+t.kcal},0)/sem.length);
   var mp=Math.round(sem.reduce(function(a,t){return a+t.prot},0)/sem.length);
   var hj=getDia(todayISO()), th=totais(hj);
   h+='<div class="card"><h3>Dieta — hoje e média</h3>';
-  h+='<div class="kpi"><div class="k"><div class="v">'+th.kcal+'</div><div class="l">kcal hoje / '+META_KCAL+'</div></div>'+
-     '<div class="k"><div class="v" style="color:'+(th.prot>=META_PROT*0.9?'var(--ok)':'var(--warn)')+'">'+th.prot+'</div><div class="l">prot. hoje / '+META_PROT+'</div></div>'+
+  var mh=metaDoDia(todayISO());
+  h+='<div class="kpi"><div class="k"><div class="v">'+th.kcal+'</div><div class="l">kcal hoje / '+mh.kcal+'</div></div>'+
+     '<div class="k"><div class="v" style="color:'+(th.prot>=mh.prot*0.9?'var(--ok)':'var(--warn)')+'">'+th.prot+'</div><div class="l">prot. hoje / '+mh.prot+'</div></div>'+
      '<div class="k"><div class="v">'+mk+'</div><div class="l">média 7d kcal</div></div>'+
      '<div class="k"><div class="v">'+mp+'</div><div class="l">média 7d prot.</div></div></div>';
-  h+='<div class="bar2"><div class="fill '+(th.prot>=META_PROT*0.9?'ok':(th.prot>=META_PROT*0.7?'warn':'bad'))+'" style="width:'+Math.min(100,Math.round(th.prot/META_PROT*100))+'%"></div></div>';
-  h+='<p class="tiny" style="margin-top:6px">Proteína de hoje: '+th.prot+' de '+META_PROT+' g</p>';
+  h+='<div class="bar2"><div class="fill '+(th.prot>=mh.prot*0.9?'ok':(th.prot>=mh.prot*0.7?'warn':'bad'))+'" style="width:'+Math.min(100,Math.round(th.prot/mh.prot*100))+'%"></div></div>';
+  h+='<p class="tiny" style="margin-top:6px">Proteína de hoje: '+th.prot+' de '+mh.prot+' g'+(mh.ferias?' · <b>'+esc(mh.nome)+'</b>':'')+' · média de '+sem.length+' dia'+(sem.length>1?'s':'')+' completo'+(sem.length>1?'s':'')+(parciais?' ('+parciais+' parcial'+(parciais>1?'is':'')+' fora)':'')+'</p>';
   h+='<button class="btn sec" style="margin-top:10px" data-goview="dieta">🍽️ Abrir dieta</button></div>';
  }
 
@@ -677,10 +720,25 @@ function vDash(){
  var wk=semanaISO(hoje);
  var treinosSem=log.filter(function(l){return semanaISO(l.date)===wk&&l.dayId!=='cardio'});
  var cardioSem=log.filter(function(l){return semanaISO(l.date)===wk&&l.dayId==='cardio'});
- h+='<div class="card"><h3>Treino nesta semana</h3>';
+ var emFerias=feriasIdx(hoje)>=0;
+ h+='<div class="card"><h3>'+(emFerias?'Treino — férias (meta diária)':'Treino nesta semana')+'</h3>';
+ if(emFerias){
+  // férias: meta é TODO DIA. Conta os dias de férias até hoje e quantos tiveram treino.
+  var diasFer=0,diasTre=0,iFer=feriasIdx(hoje);
+  for(var df=0;df<=iFer;df++){var dt2=new Date(FERIAS_INI+'T12:00:00');dt2.setDate(dt2.getDate()+df);
+   var isox=dt2.getFullYear()+'-'+String(dt2.getMonth()+1).padStart(2,'0')+'-'+String(dt2.getDate()).padStart(2,'0');
+   diasFer++; if(log.some(function(l){return l.date===isox}))diasTre++}
+  var hojeTre=log.some(function(l){return l.date===hoje});
+  h+='<div class="kpi"><div class="k"><div class="v" style="color:'+(hojeTre?'var(--ok)':'var(--bad)')+'">'+(hojeTre?'✓':'—')+'</div><div class="l">treinou hoje</div></div>'+
+     '<div class="k"><div class="v" style="color:'+(diasTre===diasFer?'var(--ok)':'var(--warn)')+'">'+diasTre+'/'+diasFer+'</div><div class="l">dias de férias</div></div>'+
+     '<div class="k"><div class="v">'+log.length+'</div><div class="l">total geral</div></div></div>';
+  var fimCiclo=new Date(FERIAS_INI+'T12:00:00');fimCiclo.setDate(fimCiclo.getDate()+iFer+(7-1-iFer)%7);var restCiclo=(7-1-iFer)%7;
+  h+='<p class="tiny">Hoje é <b>'+FERIAS[iFer].n+'</b> · '+(restCiclo===0?'fecha o ciclo hoje':'faltam '+restCiclo+' dia'+(restCiclo>1?'s':'')+' para fechar o ciclo')+'</p>';
+ } else {
  h+='<div class="kpi"><div class="k"><div class="v" style="color:'+(treinosSem.length>=2?'var(--ok)':'var(--warn)')+'">'+treinosSem.length+'/3</div><div class="l">força</div></div>'+
     '<div class="k"><div class="v" style="color:'+(cardioSem.length>=3?'var(--ok)':'var(--warn)')+'">'+cardioSem.length+'/4</div><div class="l">cardio</div></div>'+
     '<div class="k"><div class="v">'+log.length+'</div><div class="l">total geral</div></div></div>';
+ }
  var ultT=log.slice().reverse().find(function(l){return l.dayId!=='cardio'});
  h+='<p class="tiny">Último treino: '+(ultT?esc(ultT.dayName)+' em '+fmtDate(ultT.date):'—')+'</p>';
  h+='<button class="btn sec" style="margin-top:10px" data-goview="hoje">💪 Registrar treino</button></div>';
@@ -703,9 +761,15 @@ function vDash(){
  // ---- bloco 5: destaques / alertas
  var alertas=[];
  if(ult&&ult.visceral>=13)alertas.push('Visceral '+ult.visceral+' — meta abaixo de 10');
- if(dietas.length){var sp=dietas.slice(-7).map(function(r){return totais(r)});var mp2=Math.round(sp.reduce(function(a,t){return a+t.prot},0)/sp.length);if(mp2<META_PROT-15)alertas.push('Proteína média em '+mp2+' g — abaixo dos '+META_PROT+' g (protege o músculo)')}
+ if(dietas.length){var sp2=janelaDias(todayISO(),7).map(function(iso){var rr=dietas.filter(function(x){return x.date===iso})[0];return rr?totais(rr):null}).filter(function(x){return x&&(x.ref||0)>=3});
+    if(!sp2.length)sp2=dietas.slice(-7).map(totais);
+    var mp2=Math.round(sp2.reduce(function(a,t){return a+t.prot},0)/sp2.length);
+    if(mp2<META_PROT-10)alertas.push('Proteína média em '+mp2+' g em '+sp2.length+' dias completos — abaixo dos '+META_PROT+' g (protege o músculo)')}
  if(ult&&pri&&(ult.muscularKg-pri.muscularKg)<-0.4)alertas.push('Músculo caiu '+(ult.muscularKg-pri.muscularKg).toFixed(1)+' kg — prioridade: proteína');
  if(!cardioSem.length)alertas.push('Nenhum cardio registrado nesta semana');
+ // constância: é o elo fraco dele (registro incompleto)
+ var faltamReg=0;janelaDias(todayISO(),7).forEach(function(iso){var rr=dietas.filter(function(x){return x.date===iso})[0];if(!rr||(totais(rr).ref||0)<3)faltamReg++});
+ if(faltamReg>0)alertas.push(faltamReg+' de 7 dias sem as 3 refeições principais registradas');
  if(alertas.length){
   h+='<div class="card"><h3>Pontos de atenção</h3>';
   alertas.forEach(function(a){h+='<p class="tiny" style="padding:6px 0;border-bottom:1px solid var(--line)">• '+esc(a)+'</p>'});
@@ -891,10 +955,10 @@ var SEED_MEDIDAS=[
  {date:"2026-12-05",hora:"08:45",jejum:true,pescoco:43.9,cintura:105.5,quadril:106.0,bracoE:35.9,bracoD:33.9,coxaE:57.4,coxaD:56.9,rcq:1.00},
  {date:"2026-12-13",hora:"07:02",jejum:true,pescoco:43.8,cintura:103.6,quadril:105.6,bracoE:35.9,bracoD:35.5,coxaE:60.6,coxaD:60.9,rcq:0.98}];
 var SEED_LOG=[
- {seedid:"16-12-legs",date:"2026-12-16",dayId:"quaP",dayName:"LEGS A — QUADRÍCEPS",exNames:["Legs A completo (31:23)"],sets:[{done:true}],obs:"31:23 · 183 kcal ativas / 246 total · FC média 112 (pico 134) · esforço 6/10 Moderado · 5,83 kcal/min. ZONAS REAIS: Z1 20:03 (64%) · Z2 10:56 (35%) · Z3 00:24 (1%) = 36% acima de Z1. Sessão 21:16-21:48, ANTES do cardio de 1,47 km (21:48-22:03). TODOS os 6 exercicios concluidos (21 series). Sessao MAIS CURTA por ESCOLHA: ele cortou o descanso — quando via a FC cair para Z1, comecava a serie seguinte. 89,7s por serie contra 160,5s em 04/12 = 71s menos por serie, ~25 min de descanso a menos. DENSIDADE maior: o mesmo trabalho em 56% do tempo. kcal/min 5,83 contra 6,43 em 04/12 (-9%) porque a FC media fica mais baixa — e medida de esforco, nao de trabalho feito."},
- {seedid:"16-12-cardio",date:"2026-12-16",dayId:"cardio",dayName:"Caminhada/corrida — 1,47 km",exNames:["Caminhada/corrida 1,47 km (13:21)"],sets:[{done:true}],obs:"13:21 · 1,47 km · 135 kcal ativas / 163 total · FC média 139 (pico 149) · esforço 6/10 · ritmo médio 9min03s/km (6,61 km/h) · 10,11 kcal/min — 3º melhor cardio da série, atrás do futebol (11,82) e da corrida de 15/12 (10,85). Parciais: km1 08:25 a 8min25s/km com 138 bpm; km2 04:57 a 10min21s/km com 141 bpm. ZONAS REAIS (print): Z1 00:30 (4%) · Z2 00:59 (7%) · Z3 11:51 (89%) · Z4 e Z5 zero = 96% acima de Z1. Ou seja: NÃO foi caminhada — 11min51s sustentados em Z3 (131-156 bpm). Comparado a 15/12: lá foram 93% em Z3+Z4 com pico 162; aqui 89% em Z3 com pico 149 — um degrau abaixo, esforço sustentado e controlado. Recuperacao: 127 bpm no 1o minuto (-22 do pico). Sessao 21:48-22:03. Feito ANTES do cardio: 31:23 (sessão 21:16-21:48)."},
+ {seedid:"16-12-legs",date:"2026-12-16",dayId:"quaP",dayName:"LEGS A — QUADRÍCEPS",exNames:["Agachamento hack (ou smith)","Leg press","Cadeira extensora","Cadeira flexora","Panturrilha em pé","Abdômen máquina (ou prancha)"],sets:[{done:true},{done:true},{done:true},{done:true},{done:true},{done:true}],obs:"31:23 · 183 kcal ativas / 246 total · FC média 112 (pico 134) · esforço 6/10 Moderado · 5,83 kcal/min. ZONAS REAIS: Z1 20:03 (64%) · Z2 10:56 (35%) · Z3 00:24 (1%) = 36% acima de Z1. Sessão 21:16-21:48, ANTES do cardio de 1,47 km (21:48-22:03). TODOS os 6 exercicios concluidos (21 series). Sessao MAIS CURTA por ESCOLHA: ele cortou o descanso — quando via a FC cair para Z1, comecava a serie seguinte. 89,7s por serie contra 160,5s em 04/12 = 71s menos por serie, ~25 min de descanso a menos. DENSIDADE maior: o mesmo trabalho em 56% do tempo. kcal/min 5,83 contra 6,43 em 04/12 (-9%) porque a FC media fica mais baixa — e medida de esforco, nao de trabalho feito."},
+ {seedid:"16-12-cardio",date:"2026-12-16",dayId:"cardio",dayName:"Corrida — 1,47 km",exNames:["Corrida 1,47 km (13:21)"],sets:[{done:true}],obs:"13:21 · 1,47 km · 135 kcal ativas / 163 total · FC média 139 (pico 149) · esforço 6/10 · ritmo médio 9min03s/km (6,61 km/h) · 10,11 kcal/min — 3º melhor cardio da série, atrás do futebol (11,82) e da corrida de 15/12 (10,85). Parciais: km1 08:25 a 8min25s/km com 138 bpm; km2 04:57 a 10min21s/km com 141 bpm. ZONAS REAIS (print): Z1 00:30 (4%) · Z2 00:59 (7%) · Z3 11:51 (89%) · Z4 e Z5 zero = 96% acima de Z1. Ou seja: NÃO foi caminhada — 11min51s sustentados em Z3 (131-156 bpm). Comparado a 15/12: lá foram 93% em Z3+Z4 com pico 162; aqui 89% em Z3 com pico 149 — um degrau abaixo, esforço sustentado e controlado. Recuperacao: 127 bpm no 1o minuto (-22 do pico). Sessao 21:48-22:03, imediatamente APOS o Legs A (21:16-21:48) — por isso a FC mais alta com ritmo menor."},
  {seedid:"15-12-pull",date:"2026-12-15",dayId:"terP",dayName:"PULL A — COSTAS + corrida",exNames:["Pull A completo (42:22)","Corrida esteira 1,91 km (17:47)"],sets:[{done:true},{done:true}],obs:"PULL: 42:22 · 307 kcal ativas / 389 total · FC média 121 (pico 149) · esforço 6/10 · Z1 34% / Z2 48% / Z3 18% · 7,25 kcal/min — MELHOR treino de força da série. CORRIDA (16:53-17:11): 17:47 · 1,91 km · 193 kcal ativas · FC média 151 (79% da FCmáx) · esforço 7/10 Difícil · 9min16s/km · 10,85 kcal/min — 2º melhor cardio da série, atrás só do futebol. Parciais: km1 a 7min43s/km com 151 bpm, km2 a 10min30s/km com 152 bpm. ZONAS REAIS: Z1 0% · Z2 01:11 (7%) · Z3 09:33 (54%) · Z4 07:01 (40%) · Z5 0% = 93% em Z3+Z4. Pico 162 bpm (85% da FCmax). Recuperacao: abaixo de 140 em 2 min."},
- {seedid:"14-12-push",date:"2026-12-14",dayId:"segP",dayName:"PUSH A — PEITO",exNames:["Push A completo"],sets:[{done:true}],obs:"43:23 · 240 kcal ativas / 325 total · FC média 102 · esforço 6/10. Z1 39:55 (92%) · Z2 03:28 · Z3 00:00 — 5,53 kcal/min. Depois: caminhada 12:16 · 761 m · 76 kcal · FC 124 · Z2 50% + Z3 27% = 76% acima de Z1. Total do dia: 55:39 e 316 kcal ativas."},
+ {seedid:"14-12-push",date:"2026-12-14",dayId:"segP",dayName:"PUSH A — PEITO",exNames:["Supino reto máquina (ou halteres)","Supino inclinado com halteres","Crucifixo na máquina (voador)","Desenvolvimento máquina (ombro)","Elevação lateral com halteres","Tríceps na corda"],sets:[{done:true},{done:true},{done:true},{done:true},{done:true},{done:true}],obs:"43:23 · 240 kcal ativas / 325 total · FC média 102 · esforço 6/10. Z1 39:55 (92%) · Z2 03:28 · Z3 00:00 — 5,53 kcal/min. Depois: caminhada 12:16 · 761 m · 76 kcal · FC 124 · Z2 50% + Z3 27% = 76% acima de Z1. Total do dia: 55:39 e 316 kcal ativas."},
  {seedid:"11-12-cardio",date:"2026-12-11",dayId:"cardio",dayName:"Cardio — bicicleta + esteira + caminhada",exNames:["Bicicleta + esteira (27:50)","Caminhada interna 2,65 km (31:55)"],sets:[{done:true},{done:true}],obs:"Duas sessões das 21:16 às 22:16 = 59:45 e 344 kcal ativas (470 total). Bike/esteira 27:50 (152 kcal, FC 110, Z1 82%). Caminhada interna 31:55 — 2,65 km, 192 kcal, FC média 117 e PICO 142, esforço 7/10. Zonas da caminhada: Z1 12:32, Z2 16:12, Z3 03:11 = 61% acima de Z1. Combinado: Z1 35:19 (59%), Z2 21:15 (36%), Z3 03:11 (5%). Parciais 11:40/11:06/08:45 com FC 115/122/116."},
  {seedid:"09-12-pull",date:"2026-12-09",dayId:"quaP",dayName:"Quarta — Pull",exNames:["Puxada alta frente (pulley)","Remada máquina (ou remada baixa)","Remada unilateral com halter","Rosca direta (barra ou halteres)","Rosca martelo","Encolhimento (halteres ou máquina)"],sets:[{done:true},{done:true},{done:true},{done:true},{done:true},{done:true}],obs:"48:45 no relógio · 305 kcal ativas / 403 total · FC média 110 (máx 146) · esforço 6/10. Z1 33:35 · Z2 9:38 · Z3 5:29 — 6,26 kcal/min, 2º melhor de força. Bloco final sem meta mais denso (8,15 kcal/min)."}];
 function semearLog(){
@@ -908,6 +972,44 @@ function semearLog(){
  if(novos){tem.sort(function(a,b){return a.date<b.date?-1:1});save(LOG_KEY,tem);log=tem;}
 }
 semearLog();
+
+// ---- MIGRAÇÃO: sessões que eu lancei com 1 "exercício" (o resumo da sessão) e deviam ter os 6 do plano.
+// Roda uma vez por versão; corrige só o que está errado e PRESERVA qualquer carga já digitada.
+var MIGRA_VER=1;
+function migrarLog(){
+ try{
+  if(+localStorage.getItem('log_migra_ver')>=MIGRA_VER)return;
+  var tem=load(LOG_KEY,[]), mudou=0;
+  SEED_LOG.forEach(function(sd){
+   var l=tem.filter(function(x){return x.date===sd.date&&x.dayId===sd.dayId})[0];
+   if(!l)return;
+   var alvo=(sd.exNames||[]).length;
+   // só migra se o registro tem MENOS nomes do que a sessão real e todos estão marcados
+   if(!l.exNames||l.exNames.length>=alvo)return;
+   var todosFeitos=Object.keys(l.sets||{}).every(function(k){return l.sets[k]&&l.sets[k].done});
+   if(!todosFeitos)return;
+   // PRESERVA o que já está digitado: o set antigo fica no índice 0, os novos nascem vazios
+   var antigos=JSON.parse(JSON.stringify(l.sets||{}));
+   var novas={};
+   for(var i=0;i<alvo;i++)novas[i]=(antigos[i]&&antigos[i].s1)?antigos[i]:{done:true};
+   l.exNames=sd.exNames.slice();
+   l.sets=novas;
+   if(sd.obs&&(!l.obs||l.obs.length<sd.obs.length))l.obs=sd.obs;
+   mudou++;
+  });
+  // corrige títulos de cardio que estavam errados (caminhada que era corrida)
+  tem.forEach(function(l){
+   if(l.date==='2026-12-16'&&l.dayId==='cardio'&&/^Caminhada/.test(l.dayName||'')){
+    l.dayName='Corrida — 1,47 km';
+    if(l.exNames&&l.exNames[0])l.exNames=['Corrida 1,47 km (13:21)'];
+    mudou++;
+   }
+  });
+  if(mudou){tem.sort(function(a,b){return a.date<b.date?-1:1});save(LOG_KEY,tem);log=tem}
+  localStorage.setItem('log_migra_ver',String(MIGRA_VER));
+ }catch(e){}
+}
+migrarLog();
 var SEED_DIETA=[
  {date:"2026-12-16",peso:"97.0",obs:"FÉRIAS dia 3 (D3 Legs A). Café: 2 fatias de pão Wickbold 18 grãos, 3 ovos mexidos e 1 iogurte Batavo Pense Zero grego. Almoço: 180 g de frango + 67 g de arroz + 167 g de batata e cenoura (marmitas prontas). Lanche: sanduíche de 110 g de frango com 2 fatias de pão 18 grãos + 1 colher de requeijão light + 180 g de açaí de polpa pura. Jantar: 1 lata de atum em água + 1 ovo mexido",itens:[{n:"Pão Wickbold 18 Grãos",q:1,cat:"cafe"},{n:"Ovo mexido",q:3,cat:"cafe"},{n:"Iogurte Batavo Pense Zero Grego",q:1,cat:"cafe"},{n:"Frango grelhado (peito)",q:1.8,cat:"almoco"},{n:"Arroz branco",q:0.67,cat:"almoco"},{n:"Batata cozida",q:0.95,cat:"almoco"},{n:"Cenoura cozida",q:0.72,cat:"almoco"},{n:"Frango grelhado (peito)",q:1.1,cat:"lanche"},{n:"Pão Wickbold 18 Grãos",q:1,cat:"lanche"},{n:"Requeijão light",q:1,cat:"lanche"},{n:"Açaí polpa congelada (pura)",q:1.8,cat:"lanche"},{n:"Atum (lata em água)",q:1,cat:"jantar"},{n:"Ovo mexido",q:1,cat:"jantar"}]},
  {date:"2026-12-15",peso:"97.8",obs:"FÉRIAS dia 2 (D2 Pull A). Café: 2 bananas com aveia e canela e café com leite. Almoço: Meu Menu fricassê + 2 ovos cozidos + salada. Lanche: whey. Jantar: atum + 2 ovos mexidos + whey + salada",itens:[{n:"Banana",q:2,cat:"cafe"},{n:"Aveia",q:1.3333,cat:"cafe"},{n:"Café com leite",q:1,cat:"cafe"},{n:"Meu Menu fricassê",q:1,cat:"almoco"},{n:"Ovo cozido",q:2,cat:"almoco"},{n:"Salada (folhas)",q:1,cat:"almoco"},{n:"Whey XPRO 30g (1 dose)",q:1,cat:"lanche"},{n:"Atum (lata em água)",q:1,cat:"jantar"},{n:"Ovo mexido",q:2,cat:"jantar"},{n:"Whey XPRO 30g (1 dose)",q:1,cat:"jantar"},{n:"Salada (folhas)",q:1,cat:"jantar"}]},
@@ -996,6 +1098,66 @@ var MENU={
    ['jantar',['Meu Menu fricassê',1],['Salada (folhas)',1]]]}
 };
 
+// ---- Férias 14/12/2026 a 09/01/2027: rotação de 7 dias + alvos próprios ----
+var FERIAS_INI='2026-12-14', FERIAS_FIM='2027-01-09';
+var FERIAS=[
+ {n:'D1 Push A',k:1710,p:168,r:[
+  ['cafe',['Aveia',1.3333],['Banana',1],['Ovo mexido',2],['Café com leite',1],['Whey XPRO 30g (1 dose)',0.5]],
+  ['almoco',['Frango grelhado (peito)',1.8],['Arroz branco',1.25],['Feijão',1],['Salada (folhas)',1]],
+  ['lanche',['Whey XPRO 30g (1 dose)',1],['Maçã',1],['Pasta de amendoim Guimarães 15g',1]],
+  ['jantar',['Atum (lata em água)',1],['Ovo cozido',1],['Salada (folhas)',1]]]},
+ {n:'D2 Pull A',k:1783,p:173,r:[
+  ['cafe',['Aveia',1],['Banana',1],['Ovo mexido',3],['Café com leite',1]],
+  ['almoco',['Frango grelhado (peito)',2],['Arroz branco',1],['Feijão',1],['Salada (folhas)',1]],
+  ['lanche',['Whey XPRO 30g (1 dose)',1],['Maçã',1],['Pasta de amendoim Guimarães 15g',1]],
+  ['jantar',['Atum (lata em água)',1],['Ovo cozido',2],['Salada (folhas)',1]]]},
+ {n:'D3 Legs A',k:1826,p:164,r:[
+  ['cafe',['Aveia',1.3333],['Banana',1],['Ovo mexido',2],['Café com leite',1]],
+  ['almoco',['Frango grelhado (peito)',1.6],['Arroz branco',1.5],['Feijão',1],['Salada (folhas)',1]],
+  ['lanche',['Whey XPRO 30g (1 dose)',1],['Banana',1],['Pasta de amendoim Guimarães 15g',1]],
+  ['jantar',['Atum (lata em água)',1],['Ovo cozido',3],['Salada (folhas)',1]]]},
+ {n:'D4 Push B',k:1697,p:161,r:[
+  ['cafe',['Aveia',1.3333],['Banana',1],['Ovo mexido',2],['Café com leite',1]],
+  ['almoco',['Frango grelhado (peito)',1.8],['Arroz branco',1],['Feijão',1],['Salada (folhas)',1]],
+  ['lanche',['Whey XPRO 30g (1 dose)',1],['Maçã',1],['Pasta de amendoim Guimarães 15g',1]],
+  ['jantar',['Atum (lata em água)',1],['Ovo cozido',2],['Salada (folhas)',1]]]},
+ {n:'D5 Pull B',k:1732,p:161,r:[
+  ['cafe',['Aveia',1.3333],['Banana',1],['Ovo mexido',2],['Café com leite',1]],
+  ['almoco',['Frango grelhado (peito)',1.8],['Arroz branco',1.25],['Feijão',1],['Salada (folhas)',1]],
+  ['lanche',['Whey XPRO 30g (1 dose)',1],['Maçã',1]],
+  ['jantar',['Atum (lata em água)',1],['Ovo cozido',2],['Salada (folhas)',1],['Arroz branco',0.5],['Gelatina zero',1]]]},
+ {n:'D6 Legs B',k:1826,p:164,r:[
+  ['cafe',['Aveia',1.3333],['Banana',1],['Ovo mexido',2],['Café com leite',1]],
+  ['almoco',['Frango grelhado (peito)',1.6],['Arroz branco',1.5],['Feijão',1],['Salada (folhas)',1]],
+  ['lanche',['Whey XPRO 30g (1 dose)',1],['Banana',1],['Pasta de amendoim Guimarães 15g',1]],
+  ['jantar',['Atum (lata em água)',1],['Ovo cozido',3],['Salada (folhas)',1]]]},
+ {n:'D7 Cardio + Core',k:1747,p:172,r:[
+  ['cafe',['Aveia',1.3333],['Banana',1],['Ovo mexido',2],['Café com leite',1]],
+  ['almoco',['Frango grelhado (peito)',2],['Arroz branco',1],['Salada (folhas)',1],['Whey XPRO 30g (1 dose)',1]],
+  ['lanche',['Maçã',1],['Whey XPRO 30g (1 dose)',0.5]],
+  ['jantar',['Atum (lata em água)',1],['Ovo cozido',2],['Salada (folhas)',1],['Arroz branco',1]]]}
+];
+function feriasIdx(iso){
+ if(iso<FERIAS_INI||iso>FERIAS_FIM)return -1;
+ var a=new Date(FERIAS_INI+'T12:00:00'), b=new Date(iso+'T12:00:00');
+ return Math.round((b-a)/86400000)%7;
+}
+function janelaDias(isoFim,n){
+ var out=[], fim=new Date(isoFim+'T12:00:00');
+ for(var i=n-1;i>=0;i--){var d=new Date(fim);d.setDate(d.getDate()-i);
+  out.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'))}
+ return out;
+}
+function metaDoDia(iso){
+ var i=feriasIdx(iso);
+ if(i>=0)return {kcal:FERIAS[i].k,prot:FERIAS[i].p,nome:FERIAS[i].n,ferias:true};
+ return {kcal:META_KCAL,prot:META_PROT,nome:null,ferias:false};
+}
+function fmtQ(q){
+ var map={0.25:'¼',0.3333:'⅓',0.5:'½',0.6667:'⅔',0.75:'¾',1.3333:'1⅓',1.6667:'1⅔'};
+ for(var k in map){if(Math.abs(q-parseFloat(k))<0.02)return map[k]}
+ return String(Math.round(q*10)/10).replace('.',',');
+}
 function findAlim(nome){for(var i=0;i<ALIM.length;i++){if(ALIM[i][0]===nome)return ALIM[i]}return null}
 function refsDe(nome){var a=findAlim(nome);return (a&&a.length>6&&a[6]&&a[6].length)?a[6]:['extra']}
 function refPadrao(nome){return refsDe(nome)[0]}
@@ -1011,7 +1173,8 @@ function totais(rec){
   k+=a[2]*q;p+=a[3]*q;c+=a[4]*q;g+=a[5]*q;
  });
  if(rec&&rec.manual&&!(rec.itens&&rec.itens.length)){k+=+rec.manual.kcal||0;p+=+rec.manual.prot||0;c+=+rec.manual.carb||0;g+=+rec.manual.gord||0}
- return {kcal:Math.round(k),prot:Math.round(p),carb:Math.round(c),gord:Math.round(g)}
+ var _cats={};itensDe(rec).forEach(function(it){var a=findAlim(it.n);if(a)_cats[it.cat||'extra']=1});
+ return {kcal:Math.round(k),prot:Math.round(p),carb:Math.round(c),gord:Math.round(g),ref:Object.keys(_cats).length}
 }
 function getDia(iso){
  var arr=load(DIETA_KEY,[]);
@@ -1076,7 +1239,7 @@ var dietaDia=null;
 var dietaBusca='';
 var CATS=[['cafe','🌅 Café'],['almoco','🍽️ Almoço'],['lanche','🍎 Lanche'],['jantar','🌙 Jantar'],['extra','➕ Extra']];
 
-function statusRefeicoes(r){
+function statusRefeicoes(r,mpDia){
  var dw=new Date(dietaDia+'T12:00:00').getDay();
  var m=MENU[dw];
  var refeicoes=[['cafe','🌅 Café'],['almoco','🍽️ Almoço'],['lanche','🍎 Lanche'],['jantar','🌙 Jantar']];
@@ -1105,7 +1268,7 @@ function statusRefeicoes(r){
  h+='<p class="tiny" style="margin-top:6px">'+feitas+' de '+total+' refeições registradas ('+pct+'%)</p>';
  // o que falta de proteína, olhando o que ainda vem
  var t=totais(r);
- var falta=META_PROT-t.prot;
+ var falta=(typeof mpDia==='number'?mpDia:META_PROT)-t.prot;
  if(falta>0){
   var pend=m?m.r.filter(function(ref){return !r.itens.some(function(i){return (i.cat||'extra')===ref[0]})}):[];
   var pPend=0;pend.forEach(function(ref){ref.slice(1).forEach(function(par){var a=findAlim(par[0]);if(a)pPend+=a[3]*par[1]})});
@@ -1121,11 +1284,12 @@ function statusRefeicoes(r){
 }
 
 // ====== aderência por refeição (últimos 7 dias) ======
-function aderenciaRefeicoes(){
+function aderenciaRefeicoes(refISO){
  var arr=load(DIETA_KEY,[]);
  var dias=[];
+ var base=new Date((refISO||todayISO())+'T12:00:00');   // janela ANCORADA no dia que está na tela
  for(var d=6;d>=0;d--){
-  var dt=new Date(); dt.setDate(dt.getDate()-d);
+  var dt=new Date(base); dt.setDate(dt.getDate()-d);
   var iso=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
   var r=arr.find(function(x){return x.date===iso});
   if(r&&r.itens&&r.itens.length)dias.push(r);
@@ -1154,28 +1318,31 @@ function vDieta(){
  if(!dietaDia)dietaDia=todayISO();
  var r=getDia(dietaDia);
  var t=totais(r);
+ var md=metaDoDia(dietaDia);       // meta do DIA: rotação de férias ou padrão
+ var MK=md.kcal, MP=md.prot;
  var h='';
  // --- seletor de dia
  h+='<div class="card"><h2>🍽️ Dieta</h2>';
+ if(md.ferias)h+='<p class="tiny" style="margin:-4px 0 8px">🏖️ Férias — <b>'+esc(md.nome)+'</b> · meta do dia <b>'+MK+' kcal · '+MP+' g</b></p>';
  h+='<div class="grid2"><div class="fld"><label>Dia</label><input type="date" id="dietaDate" value="'+dietaDia+'" max="'+todayISO()+'" onchange="dietaDia=this.value;render()"></div>';
  h+='<div class="fld"><label>Peso jejum (kg)</label><input type="text" inputmode="decimal" id="dietaPeso" placeholder="97,2" value="'+(r.peso||'')+'" onchange="setPeso(this.value)"></div></div></div>';
 
  // --- KPIs do dia
- h+='<div class="kpi"><div class="k"><div class="v">'+t.kcal+'</div><div class="l">kcal / '+META_KCAL+'</div></div>'+
-    '<div class="k"><div class="v" style="color:'+(t.prot>=META_PROT*0.95?'var(--ok)':(t.prot>=META_PROT*0.7?'var(--warn)':'var(--bad)'))+'">'+t.prot+'</div><div class="l">proteína / '+META_PROT+'g</div></div>'+
+ h+='<div class="kpi"><div class="k"><div class="v">'+t.kcal+'</div><div class="l">kcal / '+MK+'</div></div>'+
+    '<div class="k"><div class="v" style="color:'+(t.prot>=MP*0.95?'var(--ok)':(t.prot>=MP*0.7?'var(--warn)':'var(--bad)'))+'">'+t.prot+'</div><div class="l">proteína / '+MP+'g</div></div>'+
     '<div class="k"><div class="v">'+t.carb+'</div><div class="l">carboidrato g</div></div>'+
     '<div class="k"><div class="v">'+t.gord+'</div><div class="l">gordura g</div></div></div>';
 
  // --- barras
- var pk=Math.min(100,Math.round(t.prot/META_PROT*100));
+ var pk=Math.min(100,Math.round(t.prot/MP*100));
  h+='<div class="card"><h3>Proteína</h3><div class="bar2"><div class="fill '+(pk>=95?'ok':(pk>=70?'warn':'bad'))+'" style="width:'+pk+'%"></div></div>';
- h+='<p class="tiny" style="margin-top:6px">'+t.prot+' de '+META_PROT+' g ('+pk+'%)'+(pk<95?' — faltam '+(META_PROT-t.prot)+' g':' — no alvo ✅')+'</p>';
- var kcalRest=META_KCAL-t.kcal;
+ h+='<p class="tiny" style="margin-top:6px">'+t.prot+' de '+MP+' g ('+pk+'%)'+(pk<95?' — faltam '+Math.round(MP-t.prot)+' g':' — no alvo ✅')+'</p>';
+ var kcalRest=MK-t.kcal;
  h+='<h3>Calorias</h3><p class="tiny">'+t.kcal+' kcal ('+(kcalRest>=0?'ainda cabem '+kcalRest:'passou '+Math.abs(kcalRest))+' kcal até a meta)</p></div>';
 
  // --- status das refeições (concluídas x faltando)
- h+=statusRefeicoes(r);
- h+='<div class="card"><h2>Acertividade por refeição</h2><p class="tiny" style="margin-bottom:10px">Quantos dos últimos 7 dias você registrou cada refeição.</p>'+aderenciaRefeicoes()+'</div>';
+ h+=statusRefeicoes(r,MP);
+ h+='<div class="card"><h2>Acertividade por refeição</h2><p class="tiny" style="margin-bottom:10px">Quantos dos 7 dias até '+fmtDate(dietaDia)+' você registrou cada refeição.</p>'+aderenciaRefeicoes(dietaDia)+'</div>';
 
  // --- itens do dia por refeição
  h+='<div class="card"><h2>O que comi '+fmtDate(dietaDia)+'</h2>';
@@ -1216,9 +1383,9 @@ function vDieta(){
  }
  h+='</div>';
 
- // --- menu sugerido
- var dw=new Date(dietaDia+'T12:00:00').getDay();
- var m=MENU[dw];
+ // --- menu sugerido: rotação de FÉRIAS quando o dia está na janela; senão o da semana
+ var fi=feriasIdx(dietaDia);
+ var m=(fi>=0)?{n:'Férias · '+FERIAS[fi].n,r:FERIAS[fi].r}:MENU[new Date(dietaDia+'T12:00:00').getDay()];
  if(m){
   var mTot={k:0,p:0};
   m.r.forEach(function(ref){ref.slice(1).forEach(function(par){var a=findAlim(par[0]);if(a){mTot.k+=a[2]*par[1];mTot.p+=a[3]*par[1]}})});
@@ -1231,7 +1398,7 @@ function vDieta(){
    refs[0].slice(1).forEach(function(par){
     var nome=par[0],q=par[1],a=findAlim(nome);if(!a)return;
     var sel=!!achaItem(r,nome,c[0]);
-    h+='<label class="daybtn" style="cursor:pointer"><div style="display:flex;align-items:center;gap:10px;flex:1"><input type="checkbox" '+(sel?'checked':'')+' onchange="marcarMenu(\''+nome.replace(/'/g,"\\'")+'\','+q+',\''+c[0]+'\',this.checked)" style="width:22px;height:22px;flex:0 0 auto"><div><div class="t">'+esc(nome)+(q>1?' ×'+q:'')+'</div><div class="s">'+Math.round(a[2]*q)+' kcal · '+Math.round(a[3]*q)+' g proteína</div></div></div></label>';
+    h+='<label class="daybtn" style="cursor:pointer"><div style="display:flex;align-items:center;gap:10px;flex:1"><input type="checkbox" '+(sel?'checked':'')+' onchange="marcarMenu(\''+nome.replace(/'/g,"\\'")+'\','+q+',\''+c[0]+'\',this.checked)" style="width:22px;height:22px;flex:0 0 auto"><div><div class="t">'+esc(nome)+(q!==1?' ×'+fmtQ(q):'')+'</div><div class="s">'+Math.round(a[2]*q)+' kcal · '+Math.round(a[3]*q)+' g proteína</div></div></div></label>';
    });
   });
   h+='<button class="btn sec" style="margin-top:10px" onclick="aplicarMenuQ()">Aplicar o menu inteiro</button></div>';
@@ -1360,7 +1527,7 @@ function vCfg(){
  h+='<div class="btnrow"><button class="btn sec" data-refresh="1">🔄 Atualizar app (buscar versão nova)</button></div>';
  h+='<div class="btnrow"><button class="btn danger" data-wipe="1">Apagar histórico</button></div></div>';
  const _a=load(ARCH_KEY,[]);
- h+='<div class="card"><h2>Sobre</h2><p class="muted">Plano Push/Pull/Legs 3x/semana · ~45 min por sessão.<br>Versão 8.39 · 16/12/2026 · Legs A: 6/6 exercícios, descanso curto.<br>'+( _a.length?('Treinos antigos preservados: '+_a.map(function(d){return esc(d.name)}).join(', ')+'.<br>'):'')+'Para mudanças estruturais, peça ao Side no Maestro.</p></div>';
+ h+='<div class="card"><h2>Sobre</h2><p class="muted">Plano Push/Pull/Legs · '+(feriasIdx(todayISO())>=0?'férias: todo dia':'3x/semana')+' · ~45 min por sessão.<br>Versão 8.40 · 16/12/2026 · meta do dia por rotação de férias, painel com média 7d.<br>'+( _a.length?('Treinos antigos preservados: '+_a.map(function(d){return esc(d.name)}).join(', ')+'.<br>'):'')+'Para mudanças estruturais, peça ao Side no Maestro.</p></div>';
  return h;
 }
 function doExport(){const blob=new Blob([JSON.stringify({plan,log,arch:load(ARCH_KEY,[]),bp:load(BP_KEY,[]),dieta:load(DIETA_KEY,[]),exported:todayISO()},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='treino-backup-'+todayISO()+'.json';a.click()}
