@@ -775,20 +775,34 @@ function vDash(){
  var wk=semanaISO(hoje);
  var treinosSem=log.filter(function(l){return semanaISO(l.date)===wk&&l.dayId!=='cardio'});
  var cardioSem=log.filter(function(l){return semanaISO(l.date)===wk&&l.dayId==='cardio'});
- var emFerias=feriasIdx(hoje)>=0;
- h+='<div class="card"><h3>'+(emFerias?'Treino — férias (meta diária)':'Treino nesta semana')+'</h3>';
- if(emFerias){
+ var emFerias=(hoje>=FERIAS_INI&&hoje<=FERIAS_FIM);
+ var fimDeSem=ehFimDeSemana(hoje);
+ h+='<div class="card"><h3>'+(emFerias?(fimDeSem?'Treino — fim de semana (descanso)':'Treino — férias (meta diária)'):'Treino nesta semana')+'</h3>';
+ if(emFerias&&fimDeSem){
+  // sáb/dom: descanso é o PLANO. Não cobra treino; mostra o que importa (dieta e o total)
+  var feitos=log.filter(function(l){return l.date===hoje}).length;
+  var semFin=janelaDias(hoje,7).filter(function(x){return log.some(function(l){return l.date===x})}).length;
+  h+='<div class="kpi2"><div class="k"><div class="l">HOJE</div><div class="v">'+(feitos?'treinou (opcional)':'descanso')+'</div></div>'+
+     '<div class="k"><div class="l">NA SEMANA</div><div class="v">'+semFin+'/'+janelaDias(hoje,7).filter(function(x){return !ehFimDeSemana(x)}).length+' dias úteis</div></div></div>';
+  h+='<p class="tiny">Sábado e domingo são de descanso — sem cobrança de academia. O que decide o resultado é a dieta: meta de '+ (new Date(hoje+'T12:00:00').getDay()===6?'sábado':'domingo') +' <b>'+metaDoDia(hoje).kcal+' kcal</b>.</p>';
+  h+='<button class="btn sec" style="margin-top:10px" data-goview="dieta">🍽️ Abrir dieta</button></div>';
+ } else if(emFerias){
   // férias: meta é TODO DIA. Conta os dias de férias até hoje e quantos tiveram treino.
-  var diasFer=0,diasTre=0,iFer=feriasIdx(hoje);
-  for(var df=0;df<=iFer;df++){var dt2=new Date(FERIAS_INI+'T12:00:00');dt2.setDate(dt2.getDate()+df);
+  var iFer=feriasIdx(hoje);
+  // conta só DIAS ÚTEIS de férias até hoje (sáb/dom são descanso, não entram na conta)
+  var diasFer=0,diasTre=0,dt2=new Date(FERIAS_INI+'T12:00:00');
+  for(var df=0;;df++){
    var isox=dt2.getFullYear()+'-'+String(dt2.getMonth()+1).padStart(2,'0')+'-'+String(dt2.getDate()).padStart(2,'0');
-   diasFer++; if(log.some(function(l){return l.date===isox}))diasTre++}
+   if(isox>hoje)break;
+   if(!ehFimDeSemana(isox)){diasFer++; if(log.some(function(l){return l.date===isox}))diasTre++}
+   dt2.setDate(dt2.getDate()+1);
+  }
   var hojeTre=log.some(function(l){return l.date===hoje});
+  var pct=Math.round(diasTre/diasFer*100);
   h+='<div class="kpi"><div class="k"><div class="v" style="color:'+(hojeTre?'var(--ok)':'var(--bad)')+'">'+(hojeTre?'✓':'—')+'</div><div class="l">treinou hoje</div></div>'+
-     '<div class="k"><div class="v" style="color:'+(diasTre===diasFer?'var(--ok)':'var(--warn)')+'">'+diasTre+'/'+diasFer+'</div><div class="l">dias de férias</div></div>'+
+     '<div class="k"><div class="v" style="color:'+(pct>=80?'var(--ok)':'var(--warn)')+'">'+diasTre+'/'+diasFer+'</div><div class="l">dias úteis ('+pct+'%)</div></div>'+
      '<div class="k"><div class="v">'+log.length+'</div><div class="l">total geral</div></div></div>';
-  var fimCiclo=new Date(FERIAS_INI+'T12:00:00');fimCiclo.setDate(fimCiclo.getDate()+iFer+(7-1-iFer)%7);var restCiclo=(7-1-iFer)%7;
-  h+='<p class="tiny">Hoje é <b>'+FERIAS[iFer].n+'</b> · '+(restCiclo===0?'fecha o ciclo hoje':'faltam '+restCiclo+' dia'+(restCiclo>1?'s':'')+' para fechar o ciclo')+'</p>';
+  h+='<p class="tiny">Hoje é <b>'+FERIAS[iFer].n+'</b> · ciclo de 5 treinos (seg a sex) · <b>sáb e dom são descanso</b></p>';
  } else {
  h+='<div class="kpi"><div class="k"><div class="v" style="color:'+(treinosSem.length>=2?'var(--ok)':'var(--warn)')+'">'+treinosSem.length+'/3</div><div class="l">força</div></div>'+
     '<div class="k"><div class="v" style="color:'+(cardioSem.length>=3?'var(--ok)':'var(--warn)')+'">'+cardioSem.length+'/4</div><div class="l">cardio</div></div>'+
@@ -1197,11 +1211,21 @@ var FERIAS=[
   ['lanche',['Maçã',1],['Whey XPRO 30g (1 dose)',0.5]],
   ['jantar',['Atum (lata em água)',1],['Ovo cozido',2],['Salada (folhas)',1],['Arroz branco',1]]]}
 ];
+// Dia da semana: 0=dom .. 6=sáb. Fim de semana = sem treino.
+function ehFimDeSemana(iso){var d=new Date(iso+'T12:00:00').getDay();return d===0||d===6}
+// Rotação de FÉRIAS com 5 TREINOS (D1..D5) que só andam em dia útil.
+// 14/12/2026 (seg) = D1. Sáb e dom NÃO consomem dia da rotação.
 function feriasIdx(iso){
  if(iso<FERIAS_INI||iso>FERIAS_FIM)return -1;
  var a=new Date(FERIAS_INI+'T12:00:00'), b=new Date(iso+'T12:00:00');
- return Math.round((b-a)/86400000)%7;
+ var dias=0, d=new Date(a);
+ while(d<b){d.setDate(d.getDate()+1);var w=d.getDay();if(w!==0&&w!==6)dias++}
+ var wB=b.getDay();
+ if(wB===0||wB===6)return -1;              // fim de semana: sem treino
+ return dias%5;                            // D1..D5
 }
+// Meta do FIM DE SEMANA (sexta, sábado e domingo têm teto próprio, com margem)
+var FDS={sex:{k:2100,p:150},sab:{k:2400,p:140},dom:{k:2400,p:140}};
 function janelaDias(isoFim,n){
  var out=[], fim=new Date(isoFim+'T12:00:00');
  for(var i=n-1;i>=0;i--){var d=new Date(fim);d.setDate(d.getDate()-i);
@@ -1209,9 +1233,18 @@ function janelaDias(isoFim,n){
  return out;
 }
 function metaDoDia(iso){
- var i=feriasIdx(iso);
- if(i>=0)return {kcal:FERIAS[i].k,prot:FERIAS[i].p,nome:FERIAS[i].n,ferias:true};
- return {kcal:META_KCAL,prot:META_PROT,nome:null,ferias:false};
+ var emFer=(iso>=FERIAS_INI&&iso<=FERIAS_FIM);
+ var wd=new Date(iso+'T12:00:00').getDay();     // 0=dom 5=sex 6=sáb
+ if(emFer){
+  var i=feriasIdx(iso);
+  if(i>=0)return {kcal:FERIAS[i].k,prot:FERIAS[i].p,nome:FERIAS[i].n,ferias:true,fds:false};
+  // fim de semana (sáb/dom) = descanso, meta com margem
+  var f=(wd===6)?FDS.sab:FDS.dom;
+  return {kcal:f.k,prot:f.p,nome:(wd===6?'Sábado — descanso':'Domingo — descanso'),ferias:true,fds:true};
+ }
+ // fora das férias: sexta já é o dia de maior risco
+ if(wd===5)return {kcal:FDS.sex.k,prot:FDS.sex.p,nome:'Sexta — margem de fim de semana',ferias:false,fds:true};
+ return {kcal:META_KCAL,prot:META_PROT,nome:null,ferias:false,fds:false};
 }
 function fmtQ(q){
  var map={0.25:'¼',0.3333:'⅓',0.5:'½',0.6667:'⅔',0.75:'¾',1.3333:'1⅓',1.6667:'1⅔'};
@@ -1445,7 +1478,12 @@ function vDieta(){
 
  // --- menu sugerido: rotação de FÉRIAS quando o dia está na janela; senão o da semana
  var fi=feriasIdx(dietaDia);
- var m=(fi>=0)?{n:'Férias · '+FERIAS[fi].n,r:FERIAS[fi].r}:MENU[new Date(dietaDia+'T12:00:00').getDay()];
+ var wdD=new Date(dietaDia+'T12:00:00').getDay();
+ var emFer2=(dietaDia>=FERIAS_INI&&dietaDia<=FERIAS_FIM);
+ var m;
+ if(emFer2&&fi>=0){m={n:'Férias · '+FERIAS[fi].n,r:FERIAS[fi].r}}
+ else if(emFer2&&(wdD===0||wdD===6)){var fk=(wdD===6?FDS.sab:FDS.dom).k;var mn=MENU[wdD];m={n:(wdD===6?'Sábado — descanso':'Domingo — descanso')+' · meta '+fk+' kcal',r:mn.r}}
+ else{m=MENU[wdD]}
  if(m){
   var mTot={k:0,p:0};
   m.r.forEach(function(ref){ref.slice(1).forEach(function(par){var a=findAlim(par[0]);if(a){mTot.k+=a[2]*par[1];mTot.p+=a[3]*par[1]}})});
@@ -1587,7 +1625,7 @@ function vCfg(){
  h+='<div class="btnrow"><button class="btn sec" data-refresh="1">🔄 Atualizar app (buscar versão nova)</button></div>';
  h+='<div class="btnrow"><button class="btn danger" data-wipe="1">Apagar histórico</button></div></div>';
  const _a=load(ARCH_KEY,[]);
- h+='<div class="card"><h2>Sobre</h2><p class="muted">Plano Push/Pull/Legs · '+(feriasIdx(todayISO())>=0?'férias: todo dia':'3x/semana')+' · ~45 min por sessão.<br>Versão 8.50 · 17/12/2026 · jantar de 17/12 + ameixa no banco.<br>'+( _a.length?('Treinos antigos preservados: '+_a.map(function(d){return esc(d.name)}).join(', ')+'.<br>'):'')+'Para mudanças estruturais, peça ao Side no Maestro.</p></div>';
+ h+='<div class="card"><h2>Sobre</h2><p class="muted">Plano Push/Pull/Legs · '+(feriasIdx(todayISO())>=0?'férias: todo dia':'3x/semana')+' · ~45 min por sessão.<br>Versão 8.51 · 17/12/2026 · fim de semana sem treino + meta de sexta/sábado/domingo.<br>'+( _a.length?('Treinos antigos preservados: '+_a.map(function(d){return esc(d.name)}).join(', ')+'.<br>'):'')+'Para mudanças estruturais, peça ao Side no Maestro.</p></div>';
  return h;
 }
 function doExport(){const blob=new Blob([JSON.stringify({plan,log,arch:load(ARCH_KEY,[]),bp:load(BP_KEY,[]),dieta:load(DIETA_KEY,[]),exported:todayISO()},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='treino-backup-'+todayISO()+'.json';a.click()}
