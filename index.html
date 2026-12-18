@@ -553,7 +553,7 @@ function delBP(id){
 }
 
 // ===================== BIOIMPEDÂNCIA =====================
-var BIO_SEED_VER=11;
+var BIO_SEED_VER=12;
 var SEED_BIO=[
  {date:'2026-11-23',peso:98.1,imc:31.7,gorduraPct:32.5,gorduraKg:31.9,muscularKg:62.1,muscularPct:63.3,visceral:14,aguaPct:47.4,ffm:66.2,tmb:1910,ossoKg:3.4,protKg:16.2,hora:'19:45',jejum:false},
  {date:'2026-11-24',peso:98.2,imc:31.7,gorduraPct:32.6,gorduraKg:32.0,muscularKg:62.1,muscularPct:63.2,visceral:14,aguaPct:47.4,ffm:66.2,tmb:1910,ossoKg:3.4,protKg:16.2,hora:'06:14',jejum:true},
@@ -578,7 +578,8 @@ var SEED_BIO=[
  {date:'2026-12-14',peso:98.6,imc:31.8,gorduraPct:32.7,gorduraKg:32.2,muscularKg:62.2,muscularPct:63.1,visceral:14.1,aguaPct:47.3,ffm:66.4,tmb:1915,ossoKg:3.5,protKg:16.3,hora:'08:25',jejum:true},
  {date:'2026-12-15',peso:97.8,imc:31.6,gorduraPct:32.5,gorduraKg:31.8,muscularKg:61.9,muscularPct:63.3,visceral:13.9,aguaPct:47.5,ffm:66.0,tmb:1905,ossoKg:3.4,protKg:16.2,hora:'06:54',jejum:true},
  {date:'2026-12-16',peso:97.0,imc:31.3,gorduraPct:32.2,gorduraKg:31.2,muscularKg:61.7,muscularPct:63.6,visceral:13.7,aguaPct:47.7,ffm:65.8,tmb:1896,ossoKg:3.4,protKg:16.1,hora:'07:40',jejum:true},
- {date:'2026-12-17',peso:96.9,imc:31.3,gorduraPct:32.2,gorduraKg:31.2,muscularKg:61.6,muscularPct:63.6,visceral:13.7,aguaPct:47.7,ffm:65.7,tmb:1894,ossoKg:3.4,protKg:16.2,hora:'07:11',jejum:true}
+ {date:'2026-12-17',peso:96.9,imc:31.3,gorduraPct:32.2,gorduraKg:31.2,muscularKg:61.6,muscularPct:63.6,visceral:13.7,aguaPct:47.7,ffm:65.7,tmb:1894,ossoKg:3.4,protKg:16.2,hora:'07:11',jejum:true},
+ {date:'2026-12-18',peso:97.0,imc:31.3,gorduraPct:null,gorduraKg:null,muscularKg:null,muscularPct:null,visceral:null,aguaPct:null,ffm:null,tmb:null,ossoKg:null,protKg:null,hora:'06:40',jejum:true,outraBalanca:true}
 ];
 function bioLista(){var a=load(BIO_KEY,null);return (a||[]).slice().sort(function(x,y){return x.date<y.date?-1:1})}
 function seedBio(){
@@ -621,7 +622,9 @@ function vBio(){
  var h='<div class="card"><h2>⚖️ Bioimpedância</h2><p class="muted">Registre o print do aparelho (Fitdays) em jejum. Estes dados alimentam o Painel.</p></div>';
  if(b.length){
   var u=b[b.length-1];
-  h+='<div class="kpi"><div class="k"><div class="v">'+u.peso+'</div><div class="l">peso kg</div></div><div class="k"><div class="v">'+u.gorduraPct+'%</div><div class="l">gordura</div></div><div class="k"><div class="v">'+u.muscularKg+'</div><div class="l">músculo kg</div></div><div class="k"><div class="v">'+u.visceral+'</div><div class="l">visceral</div></div></div>';
+  var nd=function(v){return (v!=null&&v!=='')?v:'—'};
+  h+='<div class="kpi"><div class="k"><div class="v">'+u.peso+'</div><div class="l">peso kg</div></div><div class="k"><div class="v">'+(u.gorduraPct!=null?u.gorduraPct+'%':'—')+'</div><div class="l">gordura</div></div><div class="k"><div class="v">'+nd(u.muscularKg)+'</div><div class="l">músculo kg</div></div><div class="k"><div class="v">'+nd(u.visceral)+'</div><div class="l">visceral</div></div></div>';
+  if(u.gorduraPct==null)h+='<p class="tiny" style="color:var(--warn)">Leitura só de peso (outra balança) — não entra nas médias de gordura e músculo.</p>';
   h+='<p class="tiny">Última leitura: '+fmtDate(u.date)+(u.hora?' às '+u.hora:'')+(u.jejum?' · jejum':' · fora do jejum')+'</p>';
  }
  h+='<div class="card"><h3>Nova leitura</h3>';
@@ -635,7 +638,8 @@ function vBio(){
  if(b.length>1){
   h+='<div class="card"><h3>Histórico</h3>';
   b.slice().reverse().forEach(function(r){
-   h+='<div class="hist-item"><div class="d">'+fmtDate(r.date)+'</div><div class="x" style="flex:1"><b>'+r.peso+' kg</b> · '+r.gorduraPct+'% ('+r.gorduraKg+' kg) · 💪'+r.muscularKg+' · V'+r.visceral+'</div><button class="xbtn" style="flex:0 0 auto;padding:6px 8px;color:var(--bad)" onclick="delBio(\''+r.date+'\')">🗑</button></div>';
+   var det=(r.gorduraPct!=null)?(' · '+r.gorduraPct+'% ('+r.gorduraKg+' kg) · 💪'+r.muscularKg+' · V'+r.visceral):' · <span style="color:var(--warn)">só peso (outra balança)</span>';
+   h+='<div class="hist-item"><div class="d">'+fmtDate(r.date)+'</div><div class="x" style="flex:1"><b>'+r.peso+' kg</b>'+det+'</div><button class="xbtn" style="flex:0 0 auto;padding:6px 8px;color:var(--bad)" onclick="delBio(\''+r.date+'\')">🗑</button></div>';
   });
   h+='</div>';
  }
@@ -673,15 +677,18 @@ function vDash(){
   var baseIdx=-1;
   for(var bi=0;bi<bio.length;bi++){if(bio[bi].date===BASE_DATA){baseIdx=bi;break}}
   var base=bio[baseIdx>=0?baseIdx:0];
-  var dPeso=(ult.peso-base.peso), dGord=(ult.gorduraKg-base.gorduraKg), dMusc=(ult.muscularKg-base.muscularKg);
+  var dPeso=(ult.peso-base.peso);
+  var dGord=(ult.gorduraKg!=null&&base.gorduraKg!=null)?(ult.gorduraKg-base.gorduraKg):0;
+  var dMusc=(ult.muscularKg!=null&&base.muscularKg!=null)?(ult.muscularKg-base.muscularKg):0;
   var corPeso=dPeso<0?'var(--ok)':'var(--warn)';
   h+='<div class="card"><h3>Peso e composição</h3>';
   h+='<p class="tiny" style="margin:-4px 0 8px">Média = a leitura que vale (o dia isolado é água). A linha de baixo é contra a base de '+fmtDate(BASE_DATA)+' ('+base.peso+' kg).</p>';
   // média de 7 dias por JANELA DE CALENDÁRIO (slice(-7) pega 7 leituras, que podem cobrir 16 dias)
   function mediaJanela(ini,fim,campo){
-   var a=bio.filter(function(x){return x.date>=ini&&x.date<fim});
+   // só leituras que TÊM o campo: leitura de outra balança pode ter só o peso
+   var a=bio.filter(function(x){return x.date>=ini&&x.date<fim&&x[campo]!=null&&x[campo]!==''});
    if(!a.length)return null;
-   return a.reduce(function(t,x){return t+(x[campo]||0)},0)/a.length;
+   return a.reduce(function(t,x){return t+(+x[campo]||0)},0)/a.length;
   }
   var fAtual=todayISO();
   var p7=function(n){var d=new Date(fAtual+'T12:00:00');d.setDate(d.getDate()-n);
@@ -698,9 +705,11 @@ function vDash(){
      '<div class="k"><div class="l">GORDURA 7 DIAS</div><div class="v" style="color:'+(dG7<=0?'var(--ok)':'var(--bad)')+'">'+mGord7.toFixed(1)+' kg '+(temAnt?'<span class="tiny">'+(dG7<=0?'▼':'▲')+Math.abs(dG7).toFixed(2)+'</span>':'')+'</div></div></div>';
   h+='<p class="tiny" style="margin:-2px 0 8px">'+(temAnt?'Comparado com os 7 dias anteriores.':'Primeira semana — ainda sem base de comparação.')+'</p>';
   // Linha 2: HOJE (contra a base) — o dia isolado, explicitamente rotulado como água
+  var temG=(ult.gorduraKg!=null), temM=(ult.muscularKg!=null);
   h+='<div class="kpi3"><div class="k"><div class="v" style="color:'+corPeso+'">'+ult.peso+'</div><div class="l">hoje '+(dPeso<=0?'▼':'▲')+Math.abs(dPeso).toFixed(1)+'</div></div>'+
-     '<div class="k"><div class="v" style="color:'+(dGord<0?'var(--ok)':'var(--bad)')+'">'+ult.gorduraKg+'</div><div class="l">gordura '+(dGord<=0?'▼':'▲')+Math.abs(dGord).toFixed(1)+'</div></div>'+
-     '<div class="k"><div class="v" style="color:'+(dMusc>=0?'var(--ok)':'var(--warn)')+'">'+ult.muscularKg+'</div><div class="l">músculo '+(dMusc>=0?'▲':'▼')+Math.abs(dMusc).toFixed(1)+'</div></div></div>';
+     '<div class="k"><div class="v" style="color:'+(temG?(dGord<0?'var(--ok)':'var(--bad)'):'var(--mut)')+'">'+(temG?ult.gorduraKg:'—')+'</div><div class="l">gordura '+(temG?((dGord<=0?'▼':'▲')+Math.abs(dGord).toFixed(1)):'s/ dados')+'</div></div>'+
+     '<div class="k"><div class="v" style="color:'+(temM?(dMusc>=0?'var(--ok)':'var(--warn)'):'var(--mut)')+'">'+(temM?ult.muscularKg:'—')+'</div><div class="l">músculo '+(temM?((dMusc>=0?'▲':'▼')+Math.abs(dMusc).toFixed(1)):'s/ dados')+'</div></div></div>';
+  if(!temG)h+='<p class="tiny" style="color:var(--warn)">Última pesagem foi em outra balança: só peso. As médias de gordura e músculo seguem a última leitura completa.</p>';
   // gráfico de peso
   var hist=bio.slice(-14);
   var maxP=Math.max.apply(null,hist.map(function(x){return x.peso})), minP=Math.min.apply(null,hist.map(function(x){return x.peso}));
@@ -720,7 +729,7 @@ function vDash(){
   dez.forEach(function(r,i){
    var ant=dez[i+1];
    function dl(campo){
-    if(!ant)return '';
+    if(!ant||r[campo]==null||ant[campo]==null)return '';
     var d=+(r[campo]-ant[campo]).toFixed(1);
     if(!d)return '<span class="tiny" style="color:var(--mut)"> =</span>';
     var cor=(campo==='muscularKg'?(d>0?'var(--ok)':'var(--warn)'):(d<0?'var(--ok)':'var(--warn)'));
@@ -742,9 +751,14 @@ function vDash(){
   var faltaFer=+(ult.peso-96.4).toFixed(1);
   if(diasFim>0){
    h+='<p class="tiny" style="margin-top:6px;padding-top:6px;border-top:1px solid var(--line)">Alvo das férias (09/01): <b>96,4 kg</b> · faltam <b>'+faltaFer.toFixed(1)+' kg</b> em '+diasFim+' dias = <b>'+(faltaFer>0?Math.round(faltaFer*7700/diasFim):0)+' kcal/dia</b></p>';
-   h+='<p class="tiny">Gordura: <b>'+ult.gorduraKg+' kg</b> de 32,2 · alvo 31,0 kg '+(ult.gorduraKg<=31.0?'✅':'<b>'+(ult.gorduraKg-31.0).toFixed(1)+' kg</b>')+'</p>';
+   if(ult.gorduraKg!=null){
+    h+='<p class="tiny">Gordura: <b>'+ult.gorduraKg+' kg</b> de 32,2 · alvo 31,0 kg '+(ult.gorduraKg<=31.0?'✅':'<b>'+(ult.gorduraKg-31.0).toFixed(1)+' kg</b>')+'</p>';
+   } else {
+    h+='<p class="tiny">Gordura: última medida completa foi <b>'+mGord7.toFixed(1)+' kg</b> (média 7d) · alvo 31,0 kg</p>';
+   }
   }
   if(ult.visceral)h+='<p class="tiny">Gordura visceral <b>'+ult.visceral+'</b> (meta &lt;10) · água '+ult.aguaPct+'% · TMB '+(ult.tmb||'—')+' kcal</p>';
+  else h+='<p class="tiny">Visceral, água e TMB vêm da balança de bioimpedância — a última leitura foi só de peso.</p>';
   h+='<button class="btn sec" style="margin-top:10px" data-goview="bio">⚖️ Registrar bioimpedância</button></div>';
  }
 
@@ -1084,6 +1098,7 @@ function migrarLog(){
 }
 migrarLog();
 var SEED_DIETA=[
+ {date:"2026-12-18",peso:"97.0",obs:"FÉRIAS dia 5 (D5 Pull B). Café: 2 ovos cozidos + café com leite. Peso de 97,0 kg em OUTRA balança (fora de casa) — só peso, sem composição",itens:[{n:"Ovo cozido",q:2,cat:"cafe"},{n:"Café com leite",q:1,cat:"cafe"}]},
  {date:"2026-12-17",peso:"96.9",obs:"FÉRIAS dia 4 (D4 Push B). Café: 2 ovos cozidos + 1 dose de whey + 1 iogurte Batavo Pense Zero grego + 1 banana. Almoço: marmita que montou em 16/12 — 120 g de frango + arroz + batata e cenoura. Lanche: 1 dose de whey + 1 maçã. Jantar: 1 lata de sardinha + 110 g de frango + 2 ovos cozidos + 1 ameixa + gelatina zero",itens:[{n:"Ovo cozido",q:2,cat:"cafe"},{n:"Whey XPRO 30g (1 dose)",q:1,cat:"cafe"},{n:"Iogurte Batavo Pense Zero Grego",q:1,cat:"cafe"},{n:"Banana",q:1,cat:"cafe"},{n:"Frango grelhado (peito)",q:1.2,cat:"almoco"},{n:"Arroz branco",q:1,cat:"almoco"},{n:"Batata cozida",q:0.4,cat:"almoco"},{n:"Cenoura cozida",q:0.35,cat:"almoco"},{n:"Sardinha (lata escorrida)",q:1,cat:"jantar"},{n:"Whey XPRO 30g (1 dose)",q:1,cat:"lanche"},{n:"Maçã",q:1,cat:"lanche"},{n:"Frango grelhado (peito)",q:1.1,cat:"jantar"},{n:"Ovo cozido",q:2,cat:"jantar"},{n:"Ameixa fresca",q:1,cat:"jantar"},{n:"Gelatina zero",q:1,cat:"jantar"}]},
  {date:"2026-12-16",peso:"97.0",obs:"FÉRIAS dia 3 (D3 Legs A). Café: 2 fatias de pão Wickbold 18 grãos, 3 ovos mexidos e 1 iogurte Batavo Pense Zero grego. Almoço: 180 g de frango + 67 g de arroz + 167 g de batata e cenoura (marmitas prontas). Lanche: sanduíche de 110 g de frango com 2 fatias de pão 18 grãos + 1 colher de requeijão light + 1 pote de 180 g de açaí Eskimo sorbet com leite (288 kcal · 41 g de açúcar adicionado). Jantar: 1 lata de atum em água + 1 ovo mexido",itens:[{n:"Pão Wickbold 18 Grãos",q:1,cat:"cafe"},{n:"Ovo mexido",q:3,cat:"cafe"},{n:"Iogurte Batavo Pense Zero Grego",q:1,cat:"cafe"},{n:"Frango grelhado (peito)",q:1.8,cat:"almoco"},{n:"Arroz branco",q:0.67,cat:"almoco"},{n:"Batata cozida",q:0.95,cat:"almoco"},{n:"Cenoura cozida",q:0.72,cat:"almoco"},{n:"Frango grelhado (peito)",q:1.1,cat:"lanche"},{n:"Pão Wickbold 18 Grãos",q:1,cat:"lanche"},{n:"Requeijão light",q:1,cat:"lanche"},{n:"Açaí Eskimo sorbet c/ leite (pote 180g)",q:1,cat:"lanche"},{n:"Atum (lata em água)",q:1,cat:"jantar"},{n:"Ovo mexido",q:1,cat:"jantar"}]},
  {date:"2026-12-15",peso:"97.8",obs:"FÉRIAS dia 2 (D2 Pull A). Café: 2 bananas com aveia e canela e café com leite. Almoço: Meu Menu fricassê + 2 ovos cozidos + salada. Lanche: whey. Jantar: atum + 2 ovos mexidos + whey + salada",itens:[{n:"Banana",q:2,cat:"cafe"},{n:"Aveia",q:1.3333,cat:"cafe"},{n:"Café com leite",q:1,cat:"cafe"},{n:"Meu Menu fricassê",q:1,cat:"almoco"},{n:"Ovo cozido",q:2,cat:"almoco"},{n:"Salada (folhas)",q:1,cat:"almoco"},{n:"Whey XPRO 30g (1 dose)",q:1,cat:"lanche"},{n:"Atum (lata em água)",q:1,cat:"jantar"},{n:"Ovo mexido",q:2,cat:"jantar"},{n:"Whey XPRO 30g (1 dose)",q:1,cat:"jantar"},{n:"Salada (folhas)",q:1,cat:"jantar"}]},
@@ -1625,7 +1640,7 @@ function vCfg(){
  h+='<div class="btnrow"><button class="btn sec" data-refresh="1">🔄 Atualizar app (buscar versão nova)</button></div>';
  h+='<div class="btnrow"><button class="btn danger" data-wipe="1">Apagar histórico</button></div></div>';
  const _a=load(ARCH_KEY,[]);
- h+='<div class="card"><h2>Sobre</h2><p class="muted">Plano Push/Pull/Legs · '+(feriasIdx(todayISO())>=0?'férias: todo dia':'3x/semana')+' · ~45 min por sessão.<br>Versão 8.52 · 17/12/2026 · lanche de 17/12 (whey + maçã).<br>'+( _a.length?('Treinos antigos preservados: '+_a.map(function(d){return esc(d.name)}).join(', ')+'.<br>'):'')+'Para mudanças estruturais, peça ao Side no Maestro.</p></div>';
+ h+='<div class="card"><h2>Sobre</h2><p class="muted">Plano Push/Pull/Legs · '+(feriasIdx(todayISO())>=0?'férias: todo dia':'3x/semana')+' · ~45 min por sessão.<br>Versão 8.53 · 17/12/2026 · leitura só de peso (outra balança) + café de 18/12.<br>'+( _a.length?('Treinos antigos preservados: '+_a.map(function(d){return esc(d.name)}).join(', ')+'.<br>'):'')+'Para mudanças estruturais, peça ao Side no Maestro.</p></div>';
  return h;
 }
 function doExport(){const blob=new Blob([JSON.stringify({plan,log,arch:load(ARCH_KEY,[]),bp:load(BP_KEY,[]),dieta:load(DIETA_KEY,[]),exported:todayISO()},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='treino-backup-'+todayISO()+'.json';a.click()}
