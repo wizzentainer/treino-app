@@ -18,9 +18,10 @@ header p{font-size:12px;color:var(--mut);margin-top:2px}
 #btnRefresh{background:var(--card2);border:1px solid var(--line);border-radius:10px;color:var(--txt);width:40px;height:40px;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
 #btnRefresh.busy{animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;z-index:10;padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;background:none;border:none;color:var(--mut);font-size:11px;padding:10px 0 8px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
-nav button .ic{font-size:20px}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;z-index:10;padding-bottom:env(safe-area-inset-bottom);overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:1 1 0;min-width:0;background:none;border:none;color:var(--mut);font-size:8.5px;padding:8px 1px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;text-align:center;line-height:1.1}
+nav button .ic{font-size:16px;line-height:1}
 nav button.active{color:var(--acc)}
 main{padding:16px 16px calc(88px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto}
 .card{background:var(--card);border-radius:14px;padding:16px;margin-bottom:14px}
@@ -92,8 +93,6 @@ textarea{resize:vertical;font-family:inherit}
 .chart .bar .val{font-size:11px;color:var(--txt);min-width:60px;text-align:right}
 
 /* ---- abas Pressão e Dieta ---- */
-nav button{font-size:9px;padding:9px 0 7px}
-nav button .ic{font-size:17px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 .fld{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px}
@@ -150,12 +149,13 @@ nav button .ic{font-size:17px}
 <button data-v="hist"><span class="ic">📅</span>Histórico</button>
 <button data-v="evo"><span class="ic">📈</span>Cargas</button>
 <button data-v="pressao"><span class="ic">🩺</span>Pressão</button>
+<button data-v="medidas"><span class="ic">📏</span>Medidas</button>
 <button data-v="dieta"><span class="ic">🍽️</span>Dieta</button>
 <button data-v="cfg"><span class="ic">⚙️</span>Ajustes</button>
 </nav>
 <script>
 const PLAN_KEY='treino_plan_v1',LOG_KEY='treino_log_v1',VER_KEY='treino_plan_ver',ARCH_KEY='treino_arch_v1',PLAN_VER='13';
-const BP_KEY='treino_bp_v1',DIETA_KEY='treino_dieta_v1',BIO_KEY='treino_bio_v1';
+const BP_KEY='treino_bp_v1',DIETA_KEY='treino_dieta_v1',BIO_KEY='treino_bio_v1',MED_KEY='treino_medidas_v1';
 const DEFAULT_PLAN={
  days:[
  {id:'segP',name:'PUSH A — PEITO',tag:'PUSH',warm:'5 min esteira/bike + mobilidade de ombro (rotação externa, 2×15)',finish:'Cardio obrigatório: 20 min (esteira inclinada ou bike) — ritmo de conversa curta',ex:[
@@ -237,7 +237,7 @@ function doneToday(){const t=todayISO();return log.find(l=>l.date===t)}
 function render(){
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.v===view));
  const m=document.getElementById('main');
- if(view==='dash')m.innerHTML=vDash();else if(view==='hoje')m.innerHTML=vHoje();else if(view==='plano')m.innerHTML=vPlano();else if(view==='hist')m.innerHTML=vHist();else if(view==='evo')m.innerHTML=vEvo();else if(view==='pressao')m.innerHTML=vPressao();else if(view==='dieta')m.innerHTML=vDieta();else if(view==='bio')m.innerHTML=vBio();else m.innerHTML=vCfg();
+ if(view==='dash')m.innerHTML=vDash();else if(view==='hoje')m.innerHTML=vHoje();else if(view==='plano')m.innerHTML=vPlano();else if(view==='hist')m.innerHTML=vHist();else if(view==='evo')m.innerHTML=vEvo();else if(view==='pressao')m.innerHTML=vPressao();else if(view==='medidas')m.innerHTML=vMedidas();else if(view==='dieta')m.innerHTML=vDieta();else if(view==='bio')m.innerHTML=vBio();else m.innerHTML=vCfg();
 }
 function vHoje(){
  const t=doneToday();
@@ -497,6 +497,41 @@ function bpCls(s,d){
  return{label:'Ótima',cls:'ok'};
 }
 function bpLista(){var a=load(BP_KEY,[]);return a.slice().sort(function(x,y){return x.date<y.date?1:-1})}
+function vMedidas(){
+ var ms=medidasLista();
+ var h='<div class="card"><h2>📏 Medidas</h2><p class="muted">Protocolo: <b>domingo de manhã, em jejum, mesma fita, no umbigo</b>. Medida à tarde sai 1,5-3 cm maior — fica registrada mas fora da série.</p></div>';
+ if(!ms.length)return h+'<div class="empty">Nenhuma medida registrada.</div>';
+ var jejum=ms.filter(function(r){return r.jejum&&!r.foraDaSerie});
+ var ult=ms[ms.length-1];
+ var ulJ=jejum.length?jejum[jejum.length-1]:null;
+ var pz=jejum.length?jejum[0]:null;
+ h+='<div class="kpi2"><div class="k"><div class="l">CINTURA (jejum)</div><div class="v">'+(ulJ?ulJ.cintura:'—')+' cm '+(ulJ&&pz?'<span class="tiny" style="color:var(--ok)">▼'+(pz.cintura-ulJ.cintura).toFixed(1)+'</span>':'')+'</div></div>'+
+    '<div class="k"><div class="l">RCQ</div><div class="v">'+(ulJ?ulJ.rcq:'—')+'</div></div></div>';
+ if(ulJ)h+='<p class="tiny">Cintura/altura: <b>'+(ulJ.cintura/176).toFixed(3)+'</b> (alvo 0,55 = 96,8 cm · 0,50 = 88,0 cm)</p>';
+ // série em tabela (só as de jejum e na série)
+ h+='<div class="card"><h3>Série em jejum</h3>';
+ h+='<div style="font-size:12px"><div style="display:grid;grid-template-columns:52px 1fr 1fr 1fr 44px;gap:5px;color:var(--mut);font-weight:600;padding-bottom:6px;border-bottom:1px solid var(--line)"><div>Dia</div><div>Cintura</div><div>Quadril</div><div>Pescoço</div><div>RCQ</div></div>';
+ jejum.slice().reverse().forEach(function(r,i,arr){
+  var ant=arr[i+1];
+  function d(c){if(!ant)return '';var v=+(r[c]-ant[c]).toFixed(1);if(!v)return '<span class="tiny" style="color:var(--mut)"> =</span>';return '<span class="tiny" style="color:'+(v<0?'var(--ok)':'var(--warn)')+'"> '+(v>0?'+':'')+String(v).replace('.',',')+'</span>'}
+  h+='<div style="display:grid;grid-template-columns:52px 1fr 1fr 1fr 44px;gap:5px;padding:7px 0;border-bottom:1px solid var(--line)"><div style="color:var(--mut)">'+fmtDate(r.date).slice(0,5)+'</div><div><b>'+r.cintura+'</b>'+d('cintura')+'</div><div>'+r.quadril+d('quadril')+'</div><div>'+r.pescoco+d('pescoco')+'</div><div>'+r.rcq+'</div></div>';
+ });
+ h+='</div></div>';
+ // medidas fora da série
+ var fora=ms.filter(function(r){return !r.jejum||r.foraDaSerie});
+ if(fora.length){
+  h+='<div class="card"><h3>Fora da série</h3><p class="tiny" style="margin-bottom:6px">Medidas à tarde ou fora do protocolo — não entram na comparação.</p>';
+  fora.slice().reverse().forEach(function(r){
+   h+='<div class="hist-item"><div class="d">'+fmtDate(r.date)+'</div><div class="x" style="flex:1">'+r.hora+' · cintura <b>'+r.cintura+'</b> · quadril '+r.quadril+' · RCQ '+r.rcq+' <span class="pill">fora da série</span></div><button class="xbtn" style="flex:0 0 auto;padding:6px 8px;color:var(--bad)" onclick="delMedida(\''+r.date+'\')">🗑</button></div>';
+  });
+  h+='</div>';
+ }
+ return h;
+}
+function delMedida(d){
+ if(!confirm('Apagar a medida de '+fmtDate(d)+'?'))return;
+ save(MED_KEY,medidasLista().filter(function(r){return r.date!==d}));render();toast('Medida apagada');
+}
 function vPressao(){
  var recs=bpLista();
  var h='<div class="card"><h2>🩺 Pressão arterial</h2><p class="muted">Registre sempre em repouso, sentado, braço apoiado na altura do coração. Duas medidas com 1 min de intervalo e anote a média.</p></div>';
@@ -1038,7 +1073,21 @@ var ALIM=[
 var SEED_MEDIDAS=[
  {date:"2026-11-30",hora:"19:59",jejum:false,pescoco:41.1,cintura:108.8,quadril:108.1,bracoE:35.9,bracoD:33.9,coxaE:52.8,coxaD:54.3,rcq:1.01},
  {date:"2026-12-05",hora:"08:45",jejum:true,pescoco:43.9,cintura:105.5,quadril:106.0,bracoE:35.9,bracoD:33.9,coxaE:57.4,coxaD:56.9,rcq:1.00},
- {date:"2026-12-13",hora:"07:02",jejum:true,pescoco:43.8,cintura:103.6,quadril:105.6,bracoE:35.9,bracoD:35.5,coxaE:60.6,coxaD:60.9,rcq:0.98}];
+ {date:"2026-12-13",hora:"07:02",jejum:true,pescoco:43.8,cintura:103.6,quadril:105.6,bracoE:35.9,bracoD:35.5,coxaE:60.6,coxaD:60.9,rcq:0.98},
+ {date:"2026-12-18",hora:"13:37",jejum:false,foraDaSerie:true,pescoco:43.0,cintura:102.9,quadril:106.1,bracoE:36.8,bracoD:36.5,coxaE:55.8,coxaD:55.9,rcq:0.97}];
+function semearMedidas(){
+ try{
+  var cur=load(MED_KEY,null);
+  if(!cur||!cur.length){save(MED_KEY,JSON.parse(JSON.stringify(SEED_MEDIDAS)));return}
+  SEED_MEDIDAS.forEach(function(sd){
+   if(!cur.some(function(x){return x.date===sd.date}))cur.push(JSON.parse(JSON.stringify(sd)));
+  });
+  cur.sort(function(a,b){return a.date<b.date?-1:1});save(MED_KEY,cur);
+ }catch(e){}
+}
+semearMedidas();
+function medidasLista(){var a=load(MED_KEY,[]);return a.slice().sort(function(x,y){return x.date<y.date?-1:1})}
+
 var SEED_LOG=[
  {seedid:"17-12-caminhada",date:"2026-12-17",dayId:"cardio",dayName:"Caminhada interna — 1,45 km",exNames:["Caminhada interna 1,45 km (12:35)"],sets:[{done:true}],obs:"CAMINHADA INTERNA (rótulo do Apple Watch, esteira) — não foi corrida. 12:35 · 1,45 km · 124 kcal ativas / 150 total · FC média 133 (máx 141) · esforço 7/10 Difícil · 8min38s/km (6,94 km/h) · 9,85 kcal/min. ZONAS: Z1 00:34 (5%) · Z2 02:30 (20%) · Z3 09:31 (76%) · Z4/Z5 zero = 95% acima de Z1. Parciais: km1 08:21 a 8min21s/km com 131 bpm; km2 04:09 a 9min05s/km com 137 bpm. Sessao 10:48-11:01, logo APOS o Push B (10:07-10:48). Andando a 6,94 km/h ele sustentou 76% em Z3 — caminhada rapida com carga cardiaca real. Melhor ritmo dos cardios de esteira: 8min38s vs 9min03s em 16/12, com FC 6 bpm MENOR."},
  {seedid:"17-12-pushB",date:"2026-12-17",dayId:"quiP",dayName:"PUSH B — OMBRO",exNames:["Desenvolvimento máquina (ombro)","Desenvolvimento com halteres (sentado)","Elevação lateral com halteres","Elevação frontal (halteres ou corda)","Crucifixo inclinado com halteres","Tríceps francês (ou testa)"],sets:[{done:true},{done:true},{done:true},{done:true},{done:true},{done:true}],obs:"41:22 · 238 kcal ativas / 319 total · FC média 110 (máx ~130) · esforço 6/10 Moderado · 5,75 kcal/min. ZONAS: Z1 29:53 (72%) · Z2 11:32 (28%) · Z3 00:00 = 28% acima de Z1. Sessão 10:07-10:48. Comparado ao Push A de 14/12 (43:23 · 240 kcal · FC 102 · 5,53 kcal/min): mesma caloria em 2 min a menos e FC 8 bpm mais alta — ombro é dia de mais densidade e menos descanso."},
@@ -1642,7 +1691,7 @@ function vCfg(){
  h+='<div class="btnrow"><button class="btn sec" data-refresh="1">🔄 Atualizar app (buscar versão nova)</button></div>';
  h+='<div class="btnrow"><button class="btn danger" data-wipe="1">Apagar histórico</button></div></div>';
  const _a=load(ARCH_KEY,[]);
- h+='<div class="card"><h2>Sobre</h2><p class="muted">Plano Push/Pull/Legs · '+(feriasIdx(todayISO())>=0?'férias: todo dia':'3x/semana')+' · ~45 min por sessão.<br>Versão 8.56 · 18/12/2026 · almoço de 18/12 (risoto, 4 colheres).<br>'+( _a.length?('Treinos antigos preservados: '+_a.map(function(d){return esc(d.name)}).join(', ')+'.<br>'):'')+'Para mudanças estruturais, peça ao Side no Maestro.</p></div>';
+ h+='<div class="card"><h2>Sobre</h2><p class="muted">Plano Push/Pull/Legs · '+(feriasIdx(todayISO())>=0?'férias: todo dia':'3x/semana')+' · ~45 min por sessão.<br>Versão 8.57 · 18/12/2026 · medidas de 18/12 (tarde, fora da série).<br>'+( _a.length?('Treinos antigos preservados: '+_a.map(function(d){return esc(d.name)}).join(', ')+'.<br>'):'')+'Para mudanças estruturais, peça ao Side no Maestro.</p></div>';
  return h;
 }
 function doExport(){const blob=new Blob([JSON.stringify({plan,log,arch:load(ARCH_KEY,[]),bp:load(BP_KEY,[]),dieta:load(DIETA_KEY,[]),exported:todayISO()},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='treino-backup-'+todayISO()+'.json';a.click()}
