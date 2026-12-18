@@ -1252,6 +1252,8 @@ function metaDoDia(iso){
  var wd=new Date(iso+'T12:00:00').getDay();     // 0=dom 5=sex 6=sáb
  if(emFer){
   var i=feriasIdx(iso);
+  // SEXTA é o dia de maior risco (lanche à noite): teto próprio, com margem, mesmo em férias
+  if(wd===5)return {kcal:FDS.sex.k,prot:FDS.sex.p,nome:(i>=0?FERIAS[i].n+' · margem de sexta':'Sexta — margem'),ferias:true,fds:true,rota:i};
   if(i>=0)return {kcal:FERIAS[i].k,prot:FERIAS[i].p,nome:FERIAS[i].n,ferias:true,fds:false};
   // fim de semana (sáb/dom) = descanso, meta com margem
   var f=(wd===6)?FDS.sab:FDS.dom;
@@ -1640,7 +1642,7 @@ function vCfg(){
  h+='<div class="btnrow"><button class="btn sec" data-refresh="1">🔄 Atualizar app (buscar versão nova)</button></div>';
  h+='<div class="btnrow"><button class="btn danger" data-wipe="1">Apagar histórico</button></div></div>';
  const _a=load(ARCH_KEY,[]);
- h+='<div class="card"><h2>Sobre</h2><p class="muted">Plano Push/Pull/Legs · '+(feriasIdx(todayISO())>=0?'férias: todo dia':'3x/semana')+' · ~45 min por sessão.<br>Versão 8.53 · 17/12/2026 · leitura só de peso (outra balança) + café de 18/12.<br>'+( _a.length?('Treinos antigos preservados: '+_a.map(function(d){return esc(d.name)}).join(', ')+'.<br>'):'')+'Para mudanças estruturais, peça ao Side no Maestro.</p></div>';
+ h+='<div class="card"><h2>Sobre</h2><p class="muted">Plano Push/Pull/Legs · '+(feriasIdx(todayISO())>=0?'férias: todo dia':'3x/semana')+' · ~45 min por sessão.<br>Versão 8.54 · 18/12/2026 · sexta com meta própria (2.100/150) também em férias.<br>'+( _a.length?('Treinos antigos preservados: '+_a.map(function(d){return esc(d.name)}).join(', ')+'.<br>'):'')+'Para mudanças estruturais, peça ao Side no Maestro.</p></div>';
  return h;
 }
 function doExport(){const blob=new Blob([JSON.stringify({plan,log,arch:load(ARCH_KEY,[]),bp:load(BP_KEY,[]),dieta:load(DIETA_KEY,[]),exported:todayISO()},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='treino-backup-'+todayISO()+'.json';a.click()}
